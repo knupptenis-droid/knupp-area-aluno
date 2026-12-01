@@ -199,6 +199,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--verde);outline-offs
 .p-abas::-webkit-scrollbar{display:none}
 .p-abas button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;color:var(--cinza);cursor:pointer;white-space:nowrap;font-weight:500;font-size:.92rem;position:relative}
 .p-abas button.on{color:var(--branco);border-bottom-color:var(--verde)}
+@media(min-width:760px){.p-abas{flex-wrap:wrap;overflow:visible;row-gap:0;gap:0;justify-content:space-between}.p-abas button{padding:10px 7px;font-size:.86rem}}
 .p-abas .badge{background:var(--amarelo);color:#1a1500;font-size:.68rem;font-weight:700;border-radius:999px;padding:1px 6px;margin-left:5px}
 .p-miolo{max-width:60rem;margin:0 auto;padding:20px 16px 100px}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
@@ -509,6 +510,26 @@ button.kpi{text-align:left;color:var(--branco);cursor:pointer;font:inherit}
 .v10-pm.m{color:#a3a3a3}.v10-pm.t{color:var(--verde)}
 .v10-gift{display:block;font-size:.76rem;color:#f5c84a;margin-top:6px}
 .v10-modal .v10-planos{margin-top:4px}
+.v10-planos{border-radius:18px;overflow:hidden}
+.v10-planos.or{border:1px solid rgba(251,146,60,.45)}.v10-planos.gr{border:1px solid var(--verde-b)}
+.v10-planos .v10-ban{border:0;border-radius:0}
+.v10-escolha{background:#101010;border-top:1px dashed rgba(255,255,255,.14);padding:12px 12px 14px}
+.v10-esc-t{display:flex;align-items:center;gap:6px;font-size:.7rem;letter-spacing:.12em;font-weight:700;color:var(--branco);margin:2px 2px 10px}
+.v10-esc-t svg{width:14px;height:14px;color:var(--verde)}.v10-esc-t span{letter-spacing:0;font-weight:400;color:var(--cinza)}
+.v10-esc-d{font-size:.74rem;color:var(--cinza);margin:-6px 2px 10px}
+.v10-escolha .v10-row{flex-wrap:nowrap;align-items:center}
+.v10-escolha .v10-row b{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.v10-escolha .v10-pm{white-space:nowrap;flex:none}
+.v10-escolha .v10-lista{gap:6px;margin:0 0 12px}
+.v10-escolha .v10-pl{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0}
+.v10-escolha .v10-pl.rec{margin:0}
+.v10-plc{flex:1;min-width:0;display:block}
+.v10-radio{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #555;margin-top:4px}
+.v10-pl.sel .v10-radio{border-color:var(--verde);background:radial-gradient(circle,var(--verde) 0 4px,transparent 5px)}
+.v10-escolha .v10-badge{position:static;display:inline-flex;margin:0;font-size:.55rem;padding:2px 6px}
+.v10-escolha .btn{width:100%}
+.v10-fatura-alvo{box-shadow:0 0 0 2px var(--verde);border-radius:18px;transition:box-shadow .4s}
+
 .v10-at{border:2px solid #ef4444;background:linear-gradient(160deg,#3b0d0d,#141414 70%);border-radius:18px;padding:16px}
 .v10-cob{margin-top:10px}
 .v10-ln{display:flex;justify-content:space-between;font-size:.85rem;padding:3px 0;color:#e5e5e5}
@@ -561,6 +582,62 @@ button.kpi{text-align:left;color:var(--branco);cursor:pointer;font:inherit}
 .rj-novo{width:76px;padding:6px 8px}
 .item:has(.sit-seg){flex-wrap:wrap}
 .rj-datas{margin:4px 0 6px}.rj-datas summary{cursor:pointer;color:var(--verde);font-size:.85rem;margin-bottom:8px}
+/* ====== v11: aba Números ====== */
+.n11-subs{margin-bottom:14px}
+.n11-card{border:1px solid var(--borda2);background:var(--fundo2);border-radius:16px;padding:14px 16px;margin-top:12px}
+.n11-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.n11-cab>div{display:flex;flex-direction:column;gap:2px}
+.n11-cab .cinza.pequeno{margin:0}
+.n11-risco{border-color:rgba(239,68,68,.4);background:linear-gradient(160deg,rgba(239,68,68,.08),var(--fundo2) 60%)}
+.n11-li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.n11-li:last-child{border-bottom:0}
+.n11-li .q{display:flex;flex-direction:column;gap:3px;min-width:0}
+.n11-li .q b[data-nficha]{cursor:pointer}
+.n11-tags{display:flex;flex-wrap:wrap;gap:4px}
+.n11-nm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.n11-li .selo{align-self:flex-start}
+.n11-passou{opacity:.5}
+.n11-2{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
+.n11-2>.n11-card{margin-top:12px}
+.n11-svg{width:100%;height:auto;display:block}
+.n11-donut{display:flex;justify-content:center}
+.n11-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:.72rem;color:var(--cinza);margin-top:6px}
+.n11-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.n11-semana{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:8px}
+.n11-dia-t{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.3rem;color:var(--cinza);margin-bottom:6px;text-align:center}
+.n11-turma{display:block;width:100%;text-align:left;font:inherit;color:var(--branco);background:#111;border:1px solid var(--borda2);border-left:4px solid var(--nc);border-radius:12px;padding:9px 10px;margin-bottom:8px;cursor:pointer;transition:transform .15s}
+.n11-turma:hover{transform:translateY(-2px);border-color:#444}
+.n11-th{display:flex;justify-content:space-between;align-items:baseline}
+.n11-th b{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.35rem;font-weight:400}
+.n11-oc{font-family:"Bebas Neue",Impact,sans-serif;font-size:1.2rem}
+.n11-tn{display:block;font-size:.72rem;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n11-bar{height:8px;border-radius:6px;background:#222;overflow:hidden;margin-top:6px}
+.n11-bar i{display:block;height:100%;border-radius:6px}
+.n11-vg{display:block;font-size:.68rem;font-weight:700;letter-spacing:.06em;margin-top:5px;text-transform:uppercase}
+.n11-encaixe{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.n11-encaixe:last-child{border:0}
+.n11-enc-l{display:flex;flex-wrap:wrap;gap:6px}
+.n11-enc{font:inherit;font-size:.78rem;color:var(--branco);background:var(--verde-f);border:1px solid var(--verde-b);border-radius:999px;padding:5px 11px;cursor:pointer}
+.n11-enc b{color:var(--verde)}
+.n11-rank{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr 44px;gap:10px;align-items:center;font-size:.82rem;padding:5px 0;cursor:pointer}
+.n11-rank .n11-bar{margin:0}.n11-rank b{text-align:right}
+.n11-pf{display:inline-block;font-style:normal;font-weight:700;font-size:.7rem;width:18px;height:18px;line-height:18px;text-align:center;border-radius:5px;margin-left:3px;background:var(--verde-f);color:var(--verde)}.n11-pf.f{background:rgba(239,68,68,.15);color:#f87171}
+.n11-vazia{border-style:dashed!important;opacity:.6}
+.n11-busca{display:flex;gap:8px;margin:12px 0 10px;align-items:stretch}.n11-busca input{flex:1;min-width:0;width:auto}.n11-busca .btn{flex:none;width:auto}
+.n11-al{cursor:pointer}
+.n11-ficha{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.n11-f{border:1px solid var(--borda2);border-radius:10px;padding:8px 10px}
+.n11-f label{display:block;font-size:.62rem;letter-spacing:.12em;color:var(--cinza);font-weight:700;text-transform:uppercase}
+.n11-f b{font-size:.88rem;font-weight:500}
+.n11-full{grid-column:1/-1}
+.n11-lbl{font-size:.68rem;letter-spacing:.14em;color:var(--cinza);font-weight:700;margin:16px 0 4px}
+.n11-hist>div{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:.85rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.n11-hist i{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}
+.n11-mb{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 28px;gap:8px;align-items:center;font-size:.8rem;margin-top:8px}
+.n11-mb .n11-bar{margin:0;height:11px}.n11-mb b{text-align:right}
+.n11-ins{border:1px solid rgba(245,200,74,.35);background:rgba(245,200,74,.06);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:.86rem;line-height:1.55}
+.n11-ins>b{color:#f5c84a;display:block;margin-bottom:4px}
+@media(max-width:700px){.n11-2{grid-template-columns:1fr}.n11-ficha{grid-template-columns:1fr}.n11-semana{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -2330,6 +2407,7 @@ function formAluno(a){
         const valor = m.querySelector('#fa-valor').value;
         await v3('admin_salvar_aluno_extra', { id: r.id, valor: valor === '' ? null : +valor, dia: +m.querySelector('#fa-dia').value || 10,
           responsavel: m.querySelector('#fa-resp').value, checklist, turma_ids: ADM.turmas.length ? [...m.querySelectorAll('[data-tid].on')].map(b => +b.dataset.tid) : null });
+        aposSalvarAluno(novo ? null : a, body.ativo, r.id);
         fechar(); recarregar('Aluno salvo.');
       } catch(err){ ocupado(e.target, false); m.querySelector('#fa-msg').innerHTML = `<div class="aviso erro">${esc(err.message)}</div>`; }
     };
@@ -3195,6 +3273,7 @@ const venc10 = (mesIso) => { const d = Math.min(Math.max(extraSel().dia_vencimen
 const SVG_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const SVG_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3L17 9"/></svg>';
 const SVG_STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.6 7 .7-5.3 4.8 1.6 7L12 17.5 5.7 21.1l1.6-7L2 9.3l7-.7z"/></svg>';
+const SVG_SETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 const SVG_CAMISA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.7-2 3-4 3s-3.5-1.3-4-3z"/></svg>';
 
 // junta a situação calculada no banco (atrasada, multa, marcação manual) em cada mensalidade
@@ -3283,19 +3362,21 @@ function htmlPlanos(comMensal){
     const p = V[k];
     const sub = k === 'm' ? `Só ${mesNome(V.t.meses[0] || hojeV())}${f.marketing && cb.valor_reajustado ? ` · ${dinheiro(cb.valor_reajustado).replace(',00','')} a partir de ${mesNome(CAMP().vigencia)}` : ''}`
       : `${dinheiro(p.pix).replace(',00','')} no PIX · ${p.per.toLowerCase()}`;
-    return `<button type="button" class="v10-pl ${PL_SEL === k ? 'sel' : ''} ${k === 't' ? 'rec' : ''}" data-v10pl="${k}">${k === 't' ? `<span class="v10-badge">${SVG_STAR}MAIS ESCOLHIDO PELOS ALUNOS</span>` : ''}
-      <span class="v10-row"><b>${p.n}</b><span class="v10-pm ${k}">${dinheiro(p.mes).replace(',00','')}<small>/mês</small></span></span>
-      <span class="v10-sub">${sub}</span>${k === 's' && brindeId() ? `<span class="v10-gift">+ Camisa Knupp Tênis de presente</span>` : ''}</button>`;
+    return `<button type="button" class="v10-pl ${PL_SEL === k ? 'sel' : ''} ${k === 't' ? 'rec' : ''}" data-v10pl="${k}"><span class="v10-radio"></span><span class="v10-plc">
+      <span class="v10-row"><b>${p.n}${k === 't' ? ` <span class="v10-badge">${SVG_STAR}MAIS ESCOLHIDO</span>` : ''}</b><span class="v10-pm ${k}">${dinheiro(p.mes).replace(',00','')}<small>/mês</small></span></span>
+      <span class="v10-sub">${sub}</span>${k === 's' && brindeId() ? `<span class="v10-gift">+ Camisa Knupp Tênis de presente</span>` : ''}</span></button>`;
   }).join('');
-  return `<div class="v10-planos" data-commensal="${comMensal ? 1 : 0}">${bannerPlanosHtml(V, comMensal)}<div class="v10-lista">${lista}</div>
-    <button class="btn" data-v10ir>Continuar com o ${V[PL_SEL].n.toLowerCase()}</button></div>`;
+  return `<div class="v10-planos ${f.marketing ? 'or' : 'gr'}" data-commensal="${comMensal ? 1 : 0}">${bannerPlanosHtml(V, comMensal)}<div class="v10-escolha">
+    <div class="v10-esc-t">${SVG_SETA} ESCOLHA SEU PLANO</div><div class="v10-esc-d">Toque em um plano para comparar no quadro acima.</div>
+    <div class="v10-lista">${lista}</div>
+    <button class="btn" data-v10ir>Continuar com o ${V[PL_SEL].n.toLowerCase()}</button></div></div>`;
 }
 function ligarPlanos(root){
   const box = root.querySelector('.v10-planos'); if (!box) return;
   const com = box.dataset.commensal === '1';
   box.querySelectorAll('[data-v10pl]').forEach(b => b.onclick = () => { PL_SEL = b.dataset.v10pl; box.outerHTML = htmlPlanos(com); ligarPlanos(root); });
   box.querySelector('[data-v10ir]').onclick = () => {
-    if (PL_SEL === 'm'){ document.querySelectorAll('.fundo-modal').forEach(f => f.remove()); S.aba = 'fin'; desenharApp(); window.scrollTo({ top: 0 }); return; }
+    if (PL_SEL === 'm'){ document.querySelectorAll('.fundo-modal').forEach(f => f.remove()); S.irMensal = true; if (S.aba !== 'fin'){ S.aba = 'fin'; desenharApp(); } else irParaFatura(); return; }
     checkoutPlano(PL_SEL);
   };
 }
@@ -3461,7 +3542,7 @@ tabInicio = function(){
 // destaque da loja não disputa espaço com a cobrança nem com a tela de planos
 const porDestaqueV9 = porDestaque;
 porDestaque = async function(local, onde, como, modo){
-  if (local === 'inicio' && S.dados && S.dados.cobranca && ['atraso','planos'].includes(estadoAluno().tipo)) return;
+  if (local === 'inicio' && S.dados && S.dados.cobranca && estadoAluno().tipo === 'atraso') return;
   return porDestaqueV9(local, onde, como, modo);
 };
 // Financeiro: tira o banner antigo do trimestral; quem está em dia vê o atalho para os planos
@@ -3470,12 +3551,19 @@ tabFin = function(){
   tabFinV9();
   const c = $('app-conteudo'); if (!c || !S.dados.cobranca) return;
   c.querySelectorAll('.banner-plano, .plano-ativo').forEach(x => x.remove());
-  const st = estadoAluno();
-  if (['pago','plano','planos'].includes(st.tipo)){
-    const sub = c.querySelector('.secao-s'), h = st.tipo === 'planos' ? '' : cardCompacto();
-    if (sub && h){ sub.insertAdjacentHTML('afterend', `<div class="v10-topo">${h}</div>`); const b = c.querySelector('[data-v10ver]'); if (b) b.onclick = modalPlanos; }
+  const st = estadoAluno(), sub = c.querySelector('.secao-s');
+  if (st.tipo === 'planos' && sub){
+    if (!S.irMensal) PL_SEL = PL_SEL === 'm' ? 't' : PL_SEL;
+    const w = document.createElement('div'); w.className = 'v10-topo'; w.innerHTML = htmlPlanos(true);
+    sub.insertAdjacentElement('afterend', w); ligarPlanos(w);
+    const fat = c.querySelector('.fatura'); if (fat) fat.insertAdjacentHTML('beforebegin', '<p class="v10-esc-t" style="margin:18px 2px 8px">PAGAR SÓ O MÊS (MENSAL)</p>');
+  } else if (['pago','plano'].includes(st.tipo) && sub){
+    const h = cardCompacto();
+    if (h){ sub.insertAdjacentHTML('afterend', `<div class="v10-topo">${h}</div>`); const b = c.querySelector('[data-v10ver]'); if (b) b.onclick = modalPlanos; }
   }
+  if (S.irMensal){ S.irMensal = false; setTimeout(irParaFatura, 60); }
 };
+function irParaFatura(){ const f = document.querySelector('#app-conteudo .fatura'); if (!f) return; f.scrollIntoView({ behavior: 'smooth', block: 'start' }); f.classList.add('v10-fatura-alvo'); setTimeout(() => f.classList.remove('v10-fatura-alvo'), 2200); }
 // menu: cadeado na reposição quando está em atraso
 const desenharAppV9 = desenharApp;
 desenharApp = function(){
@@ -3546,6 +3634,386 @@ abaAjustes = function(){
   };
 };
 
+
+/* =========================================================
+   v11: ABA NÚMEROS — visão geral, alunos, turmas, entradas e saídas
+   ========================================================= */
+const abaNumerosAntiga = abaNumeros;
+let NUM = null, NUM_SUB = 'geral', NUM_MES = null, NUM_FILTRO = 'todos', NUM_BUSCA = '', NUM_NIVEL = '';
+const MOT_SAIDA = ['Horário','Financeiro','Mudou de cidade','Lesão / saúde','Viagem (temporário)','Perdeu interesse','Outro esporte','Trocou de clube/professor','Insatisfeito','Outro'];
+const MOT_COR = { 'Horário':'#f5c84a','Financeiro':'#ef4444','Mudou de cidade':'#a78bfa','Lesão / saúde':'#60a5fa','Viagem (temporário)':'#38bdf8','Perdeu interesse':'#a3a3a3','Outro esporte':'#fb923c','Trocou de clube/professor':'#f472b6','Insatisfeito':'#dc2626','Outro':'#737373','Não lembro':'#525252' };
+const ORIGENS = ['Indicação de aluno','Instagram','Google','Lista de espera','Passou na quadra','Clube Militar','Outro'];
+const OBJETIVOS = ['Lazer e saúde','Aprender do zero','Evoluir o jogo','Jogar torneios','Competir (kids)','Outro'];
+const MES3 = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const DIA3 = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const mesLbl = ym => MES3[+ym.slice(5,7) - 1] + '/' + ym.slice(2,4);
+const ymAdd = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); return d.toISOString().slice(0,7); };
+const fimMes = ym => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0,10); };
+const diasEntre = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+const primeiro = n => String(n || '').split(' ')[0];
+const nivelNome = id => { const n = nivelPor(id); return n ? n.nome : ''; };
+const r0 = v => dinheiro(v).replace(',00','');
+
+async function carregarNumeros(){ NUM = await v3('admin_numeros', {}); return NUM; }
+
+abaNumeros = async function(){
+  const m = $('p-miolo'); m.innerHTML = '<div class="vazio"><span class="girando"></span></div>';
+  try { await carregarNumeros(); } catch(e){ m.innerHTML = `<div class="aviso erro">${esc(e.message)}</div>`; return; }
+  desenharNumeros();
+};
+function desenharNumeros(){
+  const m = $('p-miolo');
+  const subs = [['geral','Visão geral'],['turmas','Turmas'],['alunos','Alunos'],['fluxo','Entradas e saídas'],['repos','Reposições']];
+  m.innerHTML = `<div class="p-titulo"><h2>NÚME<span class="verde">ROS</span></h2></div>
+    <div class="turmas-sel n11-subs">${subs.map(([k, t]) => `<button data-nsub="${k}" class="${NUM_SUB === k ? 'on' : ''}">${t}</button>`).join('')}</div><div id="n11"></div>`;
+  m.querySelectorAll('[data-nsub]').forEach(b => b.onclick = () => { NUM_SUB = b.dataset.nsub; desenharNumeros(); });
+  ({ geral: numGeral, turmas: numTurmas, alunos: numAlunos, fluxo: numFluxo, repos: numRepos })[NUM_SUB]();
+}
+
+/* ---------- risco de sair ---------- */
+function riscos(){
+  const hoje = NUM.hoje, mes = hoje.slice(0,7), ativos = NUM.alunos.filter(a => a.ativo);
+  const recente = ativos.some(a => a.presencas[0] && diasEntre(a.presencas[0].data, hoje) <= 14);
+  const out = [];
+  ativos.forEach(a => {
+    const motivos = []; let peso = 0;
+    if (!a.em_dia){ motivos.push(['Mensalidade atrasada', 'verm']); peso += 2; }
+    let seg = 0; for (const p of a.presencas){ if (p.status === 'falta') seg++; else break; }
+    if (seg >= 2){ motivos.push([`Faltou as últimas ${seg} aulas`, 'verm']); peso += seg * 2; }
+    else if (a.presencas.length >= 4 && a.presencas.slice(0,4).filter(p => p.status === 'falta').length >= 2){ motivos.push(['2 faltas nas últimas 4 aulas', 'pend']); peso += 1; }
+    if (recente && a.presencas[0] && diasEntre(a.presencas[0].data, hoje) > 21 && a.turma_ids.length){ motivos.push([`Sem aula registrada há ${diasEntre(a.presencas[0].data, hoje)} dias`, 'pend']); peso += 2; }
+    if (a.plano_ate && a.plano_ate.slice(0,7) === mes){ motivos.push(['Plano termina este mês', 'azul']); peso += 1; }
+    if (!motivos.length) return;
+    const novato = a.aluno_desde && diasEntre(a.aluno_desde, hoje) <= 92;
+    if (novato && peso >= 2) peso += 1;
+    out.push({ a, motivos, peso, novato });
+  });
+  return out.sort((x, y) => y.peso - x.peso);
+}
+function msgRisco(r){
+  const n = primeiro(r.a.nome), t = r.motivos.map(m => m[0]).join(' ');
+  if (/Faltou|faltas|Sem aula/.test(t)) return `Oi, ${n}! Senti sua falta nas últimas aulas 🎾 Está tudo bem? Se o horário estiver difícil, me fala que eu tento te encaixar em outro.`;
+  if (/atrasada/.test(t)) return `Oi, ${n}! Tudo bem? Passando para lembrar da mensalidade em aberto. Você consegue pagar pelo PIX direto na área do aluno: ${SITE}`;
+  return `Oi, ${n}! Seu plano termina este mês 🎾 Quer renovar e continuar pagando menos por mês? É só entrar na área do aluno: ${SITE}`;
+}
+function aniversariantes(){
+  const hoje = NUM.hoje, mm = hoje.slice(5,7);
+  return NUM.alunos.filter(a => a.ativo && a.nascimento && a.nascimento.slice(5,7) === mm)
+    .map(a => ({ a, dia: +a.nascimento.slice(8,10), idade: +hoje.slice(0,4) - +a.nascimento.slice(0,4) })).sort((x, y) => x.dia - y.dia);
+}
+
+/* ---------- VISÃO GERAL ---------- */
+function numGeral(){
+  const box = $('n11'), hoje = NUM.hoje, mes = hoje.slice(0,7), c = ADM.config.reajuste || {};
+  const fin = NUM.financeiro, fm = fin.find(f => f.mes === mes) || { previsto: 0, recebido: 0 };
+  const ativos = NUM.alunos.filter(a => a.ativo);
+  const novosMes = NUM.alunos.filter(a => a.aluno_desde && a.aluno_desde.slice(0,7) === mes).length;
+  const saidasMes = NUM.alunos.filter(a => a.saiu_em && a.saiu_em.slice(0,7) === mes).length;
+  const rsTodos = riscos(), rs = rsTodos.filter(r => r.motivos.some(m => m[0] !== 'Mensalidade atrasada')), soAtraso = rsTodos.length - rs.length, niver = aniversariantes();
+  // previsão: próximos 3 meses pelo valor de cada aluno ativo (com o reajuste, se ainda não foi aplicado)
+  const base = ativos.reduce((s, a) => s + Number(a.valor_mensal || 0), 0), pct = Number(c.pct || 0);
+  const prev = [1,2,3].map(k => { const ym = ymAdd(mes, k); const rj = !c.aplicado_em && c.vigencia && ym >= c.vigencia.slice(0,7);
+    return { mes: ym, previsto: ativos.reduce((s, a) => s + (rj ? Math.ceil(Number(a.valor_mensal || 0) * (1 + pct / 100)) : Number(a.valor_mensal || 0)), 0), prev: true }; });
+  const pl = { tri: 0, sem: 0, men: 0 };
+  ativos.forEach(a => { if (a.plano_ate && a.plano_ate.slice(0,7) >= mes) (/semestral/i.test(a.plano_nome || '') ? pl.sem++ : pl.tri++); else if (Number(a.valor_mensal) > 0) pl.men++; });
+  const totPl = pl.tri + pl.sem + pl.men || 1, pctPl = Math.round((pl.tri + pl.sem) / totPl * 100);
+  box.innerHTML = `
+    <div class="kpis"><div class="kpi" style="--k:var(--verde)"><div class="v" style="font-size:1.8rem">${r0(fm.recebido || 0)}</div><div class="l">Recebido em ${MESES[+mes.slice(5)-1]}</div></div>
+      <div class="kpi" style="--k:var(--amarelo)"><div class="v" style="font-size:1.8rem">${r0(NUM.a_receber)}</div><div class="l">Falta receber no mês</div></div>
+      <div class="kpi" style="--k:var(--vermelho)"><div class="v" style="font-size:1.8rem">${r0(NUM.atraso.valor)}</div><div class="l">Em atraso · ${NUM.atraso.alunos} aluno(s)</div></div>
+      <div class="kpi" style="--k:var(--azul)"><div class="v">${ativos.length}</div><div class="l">Alunos ativos · +${novosMes} / -${saidasMes} no mês</div></div></div>
+
+    <div class="n11-card n11-risco"><div class="n11-cab"><div><b>Atenção: quem pode sair</b><span class="cinza pequeno">Faltas seguidas, atraso ou plano acabando. Uma mensagem agora vale mais do que tentar trazer de volta depois.</span></div><span class="selo ${rs.length ? 'verm' : 'ok'}">${rs.length} aluno(s)</span></div>
+      ${soAtraso ? `<div class="n11-li"><div class="q"><b>${soAtraso} aluno(s) só com a mensalidade atrasada</b><span class="cinza pequeno">A cobrança deles está no Financeiro, com o botão Cobrar.</span></div><button class="btn sec mini" id="n11-fin">Ver no Financeiro</button></div>` : ''}
+      ${rs.length ? rs.slice(0, 12).map(r => `<div class="n11-li"><div class="q"><div class="n11-nm"><b data-nficha="${r.a.id}">${esc(r.a.nome)}</b>${r.novato ? ' <span class="selo pend">NOVATO</span>' : ''}</div>
+          <div class="n11-tags">${r.motivos.map(([t, c]) => `<span class="selo ${c}">${esc(t)}</span>`).join('')}</div></div>
+          ${r.a.whatsapp ? `<a class="btn wpp mini" target="_blank" rel="noopener" href="${linkWpp(r.a.whatsapp, msgRisco(r))}">${ICON.wpp} Mandar</a>` : ''}</div>`).join('')
+        + (rs.length > 12 ? `<p class="cinza pequeno">E mais ${rs.length - 12}.</p>` : '')
+        : '<p class="cinza pequeno" style="margin:8px 0 0">Ninguém faltando seguido ou com plano acabando agora.</p>'}
+      <p class="cinza pequeno" style="margin:8px 0 0">As faltas vêm da chamada das aulas. Quanto mais você registra a chamada, mais certeiro fica o alerta.</p></div>
+
+    <div class="n11-2">
+      <div class="n11-card"><div class="n11-cab"><b>Faturamento por mês</b><span class="cinza pequeno">previsto x recebido</span></div>
+        ${graficoFin([...fin, ...prev])}
+        <div class="n11-leg"><span><i style="background:#2a2a2a;border:1px solid #555"></i>Previsto</span><span><i style="background:var(--verde)"></i>Recebido</span><span><i style="background:#60a5fa;opacity:.6"></i>Próximos meses${!c.aplicado_em && c.vigencia ? ' (com reajuste)' : ''}</span></div>
+        ${fin.length <= 2 ? '<p class="cinza pequeno" style="margin:6px 0 0">O histórico começa em dezembro/2026 e ganha uma barra a cada mês.</p>' : ''}</div>
+      <div class="n11-card"><div class="n11-cab"><b>Planos x mensal</b></div>
+        <div class="n11-donut">${donut([[pl.tri, '#2bd576'], [pl.sem, '#f5c84a'], [pl.men, '#3a3a3a']], pctPl + '%', 'nos planos')}</div>
+        <div class="n11-li"><span style="color:#2bd576">● Trimestral</span><b>${pl.tri}</b></div><div class="n11-li"><span style="color:#f5c84a">● Semestral</span><b>${pl.sem}</b></div><div class="n11-li"><span class="cinza">● Mensal</span><b>${pl.men}</b></div></div></div>
+
+    <div class="n11-card"><div class="n11-cab"><b>Aniversariantes de ${MESES[+mes.slice(5)-1]}</b><span class="cinza pequeno">${niver.length} aluno(s)</span></div>
+      ${niver.length ? niver.map(x => { const hj = +hoje.slice(8,10) === x.dia, passou = +hoje.slice(8,10) > x.dia;
+        return `<div class="n11-li ${passou ? 'n11-passou' : ''}"><div class="q"><div class="n11-nm"><b>${String(x.dia).padStart(2,'0')}/${mes.slice(5)} · ${esc(x.a.nome)}</b> ${hj ? '<span class="selo ok">HOJE!</span>' : ''}</div><span class="cinza pequeno">faz ${x.idade} anos</span></div>
+          ${x.a.whatsapp ? `<a class="btn ${hj ? 'wpp' : 'sec'} mini" target="_blank" rel="noopener" href="${linkWpp(x.a.whatsapp, `Feliz aniversário, ${primeiro(x.a.nome)}! 🎉🎾 Muita saúde, muitos winners e que esse novo ano seja de muita evolução dentro e fora da quadra. Um abraço do professor Matheus!`)}">${ICON.wpp} Parabéns</a>` : ''}</div>`; }).join('')
+        : `<p class="cinza pequeno" style="margin:6px 0 0">Ninguém faz aniversário este mês, ou as datas de nascimento ainda não foram preenchidas. ${NUM.alunos.filter(a => a.ativo && !a.nascimento).length} aluno(s) ativos estão sem data: preencha em Números → Alunos.</p>`}</div>`;
+  const nf = $('n11-fin'); if (nf) nf.onclick = () => { FILTRO_FIN = 'atrasados'; const b = document.querySelector('[data-aba=financeiro]'); if (b) b.click(); };
+  ligarFichaLinks(box);
+}
+function graficoFin(dados){
+  if (!dados.length) return '<div class="vazio">Sem dados ainda.</div>';
+  const W = 520, H = 200, b = 26, top = 16, max = Math.max(1000, ...dados.map(d => Number(d.previsto || 0))) * 1.12, n = dados.length, bw = (W - 44) / n;
+  const y = v => H - b - (v / max) * (H - b - top);
+  let h = '';
+  [0.25, 0.5, 0.75, 1].forEach(f => { const v = max * f / 1.12; h += `<line x1="40" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#1f1f1f"/><text x="0" y="${y(v) + 4}" fill="#666" font-size="10">${(v / 1000).toFixed(0)}k</text>`; });
+  dados.forEach((d, i) => { const x = 44 + i * bw, w = Math.min(34, bw * .72), cx = x + (bw - w) / 2;
+    if (d.prev) h += `<rect x="${cx}" y="${y(d.previsto)}" width="${w}" height="${H - b - y(d.previsto)}" rx="4" fill="#60a5fa" opacity=".4" stroke="#60a5fa" stroke-dasharray="3 3"/>`;
+    else { h += `<rect x="${cx}" y="${y(d.previsto || 0)}" width="${w}" height="${H - b - y(d.previsto || 0)}" rx="4" fill="#262626" stroke="#444"/>`;
+      if (d.recebido) h += `<rect x="${cx + w * .18}" y="${y(d.recebido)}" width="${w * .64}" height="${H - b - y(d.recebido)}" rx="3" fill="#2bd576"/>`; }
+    h += `<text x="${cx + w / 2}" y="${H - 8}" text-anchor="middle" fill="${d.prev ? '#60a5fa' : '#a3a3a3'}" font-size="10">${mesLbl(d.mes)}</text>`;
+    h += `<text x="${cx + w / 2}" y="${y(d.prev ? d.previsto : (d.recebido || d.previsto || 0)) - 5}" text-anchor="middle" fill="#d4d4d4" font-size="9.5">${((d.prev ? d.previsto : (d.recebido || 0)) / 1000).toFixed(1)}k</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" class="n11-svg">${h}</svg>`;
+}
+function donut(partes, centro, sub){
+  const tot = partes.reduce((s, p) => s + p[0], 0) || 1, R = 52, C = 2 * Math.PI * R; let off = 0, h = `<circle cx="80" cy="70" r="${R}" fill="none" stroke="#1f1f1f" stroke-width="20"/>`;
+  partes.forEach(([v, c]) => { const l = v / tot * C; if (v) h += `<circle cx="80" cy="70" r="${R}" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${l} ${C - l}" stroke-dashoffset="${-off}" transform="rotate(-90 80 70)"/>`; off += l; });
+  return `<svg viewBox="0 0 160 140" class="n11-svg" style="max-width:190px">${h}<text x="80" y="70" text-anchor="middle" fill="#f2f2f2" font-family="Bebas Neue" font-size="30">${centro}</text><text x="80" y="88" text-anchor="middle" fill="#a3a3a3" font-size="10">${sub}</text></svg>`;
+}
+
+/* ---------- TURMAS: ocupação ---------- */
+function numTurmas(){
+  const box = $('n11'), ts = NUM.turmas.filter(t => !NUM_NIVEL || String(t.nivel_id) === NUM_NIVEL);
+  const al = id => NUM.alunos.find(a => a.id === id);
+  const vagasT = t => Math.max(0, t.capacidade - t.aluno_ids.length);
+  const totCap = ts.reduce((s, t) => s + t.capacidade, 0), totOc = ts.reduce((s, t) => s + Math.min(t.aluno_ids.length, t.capacidade), 0);
+  const livres = ts.reduce((s, t) => s + vagasT(t), 0), lotadas = ts.filter(t => t.aluno_ids.length >= t.capacidade).length, vazias = ts.filter(t => t.aluno_ids.length / t.capacidade <= .5).length;
+  const cor = p => p >= 1 ? '#2bd576' : p >= .75 ? '#86efac' : p >= .5 ? '#f5c84a' : '#ef4444';
+  const dias = [1,2,3,4,5,6,0].filter(d => ts.some(t => t.dia_semana === d));
+  const niveisUsados = [...new Set(NUM.turmas.map(t => t.nivel_id).filter(Boolean))];
+  const porNivel = niveisUsados.map(n => ({ n, ts: NUM.turmas.filter(t => t.nivel_id === n && vagasT(t) > 0).sort((a, b) => vagasT(b) - vagasT(a)) }));
+  box.innerHTML = !NUM.turmas.length ? '<div class="vazio">Nenhuma turma cadastrada. Cadastre em <b>Turmas</b> para ver a ocupação.</div>' : `
+    <div class="kpis"><div class="kpi" style="--k:var(--verde)"><div class="v">${totCap ? Math.round(totOc / totCap * 100) : 0}%</div><div class="l">Ocupação média</div></div>
+      <div class="kpi" style="--k:var(--azul)"><div class="v">${livres}</div><div class="l">Vagas livres</div></div>
+      <div class="kpi" style="--k:var(--amarelo)"><div class="v">${lotadas}</div><div class="l">Turmas lotadas</div></div>
+      <div class="kpi" style="--k:var(--vermelho)"><div class="v">${vazias}</div><div class="l">Com metade ou menos</div></div></div>
+    <div class="turmas-sel"><button data-nnv="" class="${!NUM_NIVEL ? 'on' : ''}">Todos os níveis</button>${niveisUsados.map(n => `<button data-nnv="${n}" class="${NUM_NIVEL === String(n) ? 'on' : ''}">${esc(nivelNome(n))}</button>`).join('')}</div>
+    <div class="n11-card"><div class="n11-cab"><b>Semana das turmas</b><span class="cinza pequeno">toque numa turma para ver os alunos e as vagas</span></div>
+      <div class="n11-semana">${dias.map(d => `<div class="n11-dia"><div class="n11-dia-t">${DIA3[d]}</div>${ts.filter(t => t.dia_semana === d).map(t => {
+        const p = t.aluno_ids.length / t.capacidade, nv = nivelPor(t.nivel_id), v = vagasT(t);
+        return `<button class="n11-turma" data-nturma="${t.id}" style="--nc:${nv ? nv.cor : '#666'}"><div class="n11-th"><b>${fmtHoraBig(t.hora)}</b><span class="n11-oc" style="color:${cor(p)}">${t.aluno_ids.length}/${t.capacidade}</span></div>
+          <span class="n11-tn">${esc(t.nome || (nv ? nv.nome : 'Turma'))}</span><div class="n11-bar"><i style="width:${Math.min(100, p * 100)}%;background:${cor(p)}"></i></div>
+          <span class="n11-vg" style="color:${v ? cor(p) : '#2bd576'}">${v ? `${v} vaga${v > 1 ? 's' : ''}` : 'LOTADA'}</span>${t.aluno_ids.length > t.capacidade ? '<span class="n11-vg" style="color:#fb923c">acima da capacidade</span>' : ''}</button>`; }).join('')}</div>`).join('')}</div>
+      <div class="n11-leg"><span><i style="background:#2bd576"></i>Lotada</span><span><i style="background:#86efac"></i>75% ou mais</span><span><i style="background:#f5c84a"></i>Metade</span><span><i style="background:#ef4444"></i>Precisa de alunos</span></div></div>
+    <div class="n11-card"><div class="n11-cab"><div><b>Onde encaixar quem está na lista de espera</b><span class="cinza pequeno">Turmas com vaga, por nível. O botão copia a mensagem pronta para mandar ao interessado.</span></div></div>
+      ${porNivel.filter(x => x.ts.length).map(x => { const nv = nivelPor(x.n);
+        return `<div class="n11-encaixe"><span class="nivel" style="--c:${nv ? nv.cor : '#888'}">${esc(nivelNome(x.n))}</span><div class="n11-enc-l">${x.ts.map(t =>
+          `<button class="n11-enc" data-nvaga="${t.id}">${DIA3[t.dia_semana]} ${fmtHora(t.hora)} · <b>${vagasT(t)} vaga${vagasT(t) > 1 ? 's' : ''}</b></button>`).join('')}</div></div>`; }).join('')
+        || '<p class="cinza pequeno">Todas as turmas estão lotadas.</p>'}</div>
+    <div class="n11-card"><div class="n11-cab"><b>Ranking de ocupação</b></div>${[...ts].sort((a, b) => b.aluno_ids.length / b.capacidade - a.aluno_ids.length / a.capacidade).map(t => { const p = t.aluno_ids.length / t.capacidade;
+      return `<div class="n11-rank" data-nturma="${t.id}"><span>${DIA3[t.dia_semana]} ${fmtHoraBig(t.hora)} · ${esc(nivelNome(t.nivel_id) || t.nome || '')}</span><div class="n11-bar"><i style="width:${Math.min(100, p * 100)}%;background:${cor(p)}"></i></div><b>${Math.round(p * 100)}%</b></div>`; }).join('')}</div>`;
+  box.querySelectorAll('[data-nnv]').forEach(b => b.onclick = () => { NUM_NIVEL = b.dataset.nnv; numTurmas(); });
+  box.querySelectorAll('[data-nturma]').forEach(b => b.onclick = () => verTurma(NUM.turmas.find(t => t.id === +b.dataset.nturma)));
+  box.querySelectorAll('[data-nvaga]').forEach(b => b.onclick = () => copiar(textoVaga(NUM.turmas.find(t => t.id === +b.dataset.nvaga))));
+}
+function textoVaga(t){
+  const v = Math.max(0, t.capacidade - t.aluno_ids.length);
+  return `Oi! Abriu ${v > 1 ? v + ' vagas' : 'uma vaga'} na turma de ${nivelNome(t.nivel_id) || 'tênis'} ${SEM_L[t.dia_semana] === 'sábado' || SEM_L[t.dia_semana] === 'domingo' ? 'no' : 'na'} ${SEM_L[t.dia_semana]} às ${fmtHora(t.hora)}, no ${cfg('local_nome') || 'Clube Militar'} 🎾 Quer garantir a sua? Me responde aqui que eu já te encaixo!`;
+}
+function verTurma(t){
+  const als = t.aluno_ids.map(id => NUM.alunos.find(a => a.id === id)).filter(Boolean), v = Math.max(0, t.capacidade - als.length), rs = riscos();
+  modal(`<h2>${DIA3[t.dia_semana].toUpperCase()} <span class="verde">${fmtHoraBig(t.hora)}</span></h2><p class="sub">${esc(t.nome || nivelNome(t.nivel_id) || 'Turma')} · ${als.length} de ${t.capacidade} alunos${v ? ` · <b class="verde">${v} vaga${v > 1 ? 's' : ''}</b>` : ' · lotada'}</p>
+    <div class="lista">${als.map(a => { const r = rs.find(x => x.a.id === a.id), ult = a.presencas.slice(0, 4).reverse();
+      return `<div class="item"><div class="q"><b data-nficha="${a.id}" style="cursor:pointer">${esc(a.nome)}</b><span>${ult.length ? 'Últimas aulas: ' + ult.map(p => `<i class="n11-pf ${p.status === 'falta' ? 'f' : ''}">${p.status === 'falta' ? 'F' : 'P'}</i>`).join('') : 'Sem chamada registrada'}</span></div>
+        ${r ? `<span class="selo ${r.motivos[0][1]}">${esc(r.motivos[0][0])}</span>` : '<span class="selo ok">Ok</span>'}</div>`; }).join('')
+      + Array.from({ length: v }, () => `<div class="item n11-vazia"><div class="q"><b class="cinza">Vaga livre</b></div></div>`).join('')}</div>
+    <div class="acoes">${v ? `<button class="btn" id="vt-copiar">Copiar mensagem da vaga</button>` : ''}<button class="btn sec" id="vt-editar">Editar turma</button></div>
+    <div class="rodape-m"><button class="btn sec" data-fechar>Fechar</button></div>`, (m, fechar) => {
+    const c = m.querySelector('#vt-copiar'); if (c) c.onclick = () => copiar(textoVaga(t));
+    m.querySelector('#vt-editar').onclick = () => { fechar(); const tt = ADM.turmas.find(x => x.id === t.id); if (tt) formTurma(tt); };
+    ligarFichaLinks(m, fechar);
+  });
+}
+
+/* ---------- ALUNOS: todos que já passaram ---------- */
+function numAlunos(){
+  const box = $('n11'), hoje = NUM.hoje, todos = NUM.alunos, ativos = todos.filter(a => a.ativo), ex = todos.filter(a => !a.ativo);
+  const chamar = ex.filter(a => a.voltar_em), semFicha = ativos.filter(a => !a.nascimento || !a.aluno_desde || !a.origem);
+  const anos = todos.map(a => a.aluno_desde).filter(Boolean).sort()[0];
+  const filtros = { todos: () => true, ativos: a => a.ativo, ex: a => !a.ativo, chamar: a => !a.ativo && a.voltar_em, incompleta: a => a.ativo && (!a.nascimento || !a.aluno_desde || !a.origem) };
+  const q = NUM_BUSCA.toLowerCase(), lista = todos.filter(filtros[NUM_FILTRO]).filter(a => !q || a.nome.toLowerCase().includes(q))
+    .sort((x, y) => NUM_FILTRO === 'chamar' ? String(x.voltar_em).localeCompare(String(y.voltar_em)) : x.nome.localeCompare(y.nome));
+  const selo = a => !a.ativo ? (a.voltar_em ? `<span class="selo azul">CHAMAR ${dataCurta(a.voltar_em)}</span>` : '<span class="selo verm">EX-ALUNO</span>')
+    : a.aluno_desde && diasEntre(a.aluno_desde, hoje) <= 92 ? '<span class="selo ok">NOVO</span>' : '<span class="selo ok">ATIVO</span>';
+  const sub = a => !a.ativo ? `Saiu${a.saiu_em ? ' em ' + mesLbl(a.saiu_em) : ''}${a.motivo_saida ? ' · ' + esc(a.motivo_saida) : ''}`
+    : [nivelNome(a.nivel_ids[0]), a.aluno_desde ? 'desde ' + mesLbl(a.aluno_desde) : 'sem data de entrada', a.origem].filter(Boolean).map(esc).join(' · ');
+  box.innerHTML = `
+    <div class="kpis"><div class="kpi" style="--k:var(--verde)"><div class="v">${todos.length}</div><div class="l">Já passaram pela sua mão${anos ? ' · desde ' + anos.slice(0,4) : ''}</div></div>
+      <div class="kpi" style="--k:var(--azul)"><div class="v">${ativos.length}</div><div class="l">Ativos hoje</div></div>
+      <div class="kpi" style="--k:var(--vermelho)"><div class="v">${ex.length}</div><div class="l">Ex-alunos</div></div>
+      <div class="kpi" style="--k:var(--amarelo)"><div class="v">${chamar.length}</div><div class="l">Para chamar de volta</div></div></div>
+    ${semFicha.length ? `<div class="aviso amarelo"><b>${semFicha.length} aluno(s) ativos com a ficha incompleta</b> (nascimento, entrada ou como conheceu). Preencha aos poucos: é isso que deixa os números de 2027 completos. <button class="btn mini" style="margin-left:6px" data-nf="incompleta">Ver quais</button></div>` : ''}
+    <div class="n11-busca"><input id="n11-q" placeholder="Buscar aluno ou ex-aluno…" value="${esc(NUM_BUSCA)}"><button class="btn" id="n11-ex">+ Ex-aluno</button></div>
+    <div class="turmas-sel">${[['todos','Todos'],['ativos','Ativos'],['ex','Ex-alunos'],['chamar','Chamar de volta'],['incompleta','Ficha incompleta']].map(([k, t]) =>
+      `<button data-nf="${k}" class="${NUM_FILTRO === k ? 'on' : ''}">${t} (${todos.filter(filtros[k]).length})</button>`).join('')}</div>
+    <div class="lista">${lista.map(a => `<div class="item n11-al" data-nficha="${a.id}"><div class="q"><b>${esc(a.nome)}</b><span>${sub(a)}</span></div>${selo(a)}</div>`).join('') || '<div class="vazio">Ninguém nesse filtro.</div>'}</div>`;
+  box.querySelectorAll('[data-nf]').forEach(b => b.onclick = () => { NUM_FILTRO = b.dataset.nf; numAlunos(); });
+  const qi = $('n11-q'); qi.oninput = e => { NUM_BUSCA = e.target.value; const pos = e.target.selectionStart; numAlunos(); const n = $('n11-q'); n.focus(); n.setSelectionRange(pos, pos); };
+  $('n11-ex').onclick = formExAluno;
+  ligarFichaLinks(box);
+}
+function ligarFichaLinks(root, antes){ root.querySelectorAll('[data-nficha]').forEach(b => b.onclick = e => { e.stopPropagation(); if (antes) antes(); fichaAluno(+b.dataset.nficha); }); }
+
+function fichaAluno(id){
+  const a = NUM.alunos.find(x => x.id === id); if (!a) return;
+  const hoje = NUM.hoje, idade = a.nascimento ? Math.floor(diasEntre(a.nascimento, hoje) / 365.25) : null;
+  const tempo = d => { const m = Math.max(0, Math.round(diasEntre(d, a.ativo ? hoje : (a.saiu_em || hoje)) / 30.44)); const an = Math.floor(m / 12), r = m % 12;
+    return an ? `${an} ano${an > 1 ? 's' : ''}${r ? ` e ${r} ${r > 1 ? 'meses' : 'mês'}` : ''}` : `${m} ${m === 1 ? 'mês' : 'meses'}`; };
+  const turmas = a.turma_ids.map(t => NUM.turmas.find(x => x.id === t)).filter(Boolean).map(t => `${DIA3[t.dia_semana]} ${fmtHora(t.hora)}`).join(' · ');
+  const hist = [];
+  if (a.aluno_desde) hist.push([a.aluno_desde, 'Entrou' + (a.origem ? ' · ' + a.origem : ''), '#2bd576']);
+  a.subidas.forEach(s => hist.push([s.em, 'Subiu para ' + (s.para || []).map(nivelNome).filter(Boolean).join(', '), '#60a5fa']));
+  a.planos.forEach(p => hist.push([p.em, 'Fechou ' + (p.nome || 'plano').toLowerCase(), '#f5c84a']));
+  if (a.saiu_em) hist.push([a.saiu_em, 'Saiu' + (a.motivo_saida ? ' · ' + a.motivo_saida : '') + (a.obs_saida ? ' · ' + a.obs_saida : ''), '#ef4444']);
+  hist.sort((x, y) => String(x[0]).localeCompare(String(y[0])));
+  const f = (l, v) => `<div class="n11-f"><label>${l}</label><b>${v || '<span class="cinza">—</span>'}</b></div>`;
+  modal(`<h2>${esc(a.nome.toUpperCase())}</h2><p class="sub">${a.ativo ? `${esc(nivelNome(a.nivel_ids[0]) || 'Aluno')}${a.aluno_desde ? ' · com você há ' + tempo(a.aluno_desde) : ''}` : `<span style="color:var(--vermelho)">Ex-aluno</span>${a.saiu_em ? ' · saiu em ' + mesLbl(a.saiu_em) : ''}${a.aluno_desde ? ' · ficou ' + tempo(a.aluno_desde) : ''}`}</p>
+    <div class="n11-ficha">
+      ${f('WhatsApp', a.whatsapp ? esc(mascaraWpp(String(a.whatsapp).replace(/^55/, ''))) : '')}${f('Nascimento', a.nascimento ? `${a.nascimento.split('-').reverse().join('/')} · ${idade} anos` : '')}
+      ${f('Aluno desde', a.aluno_desde ? MESES[+a.aluno_desde.slice(5,7)-1] + ' de ' + a.aluno_desde.slice(0,4) : '')}${f('Como conheceu', esc(a.origem || ''))}
+      ${f('Turma', esc(turmas))}${f('Mensalidade', a.valor_mensal ? r0(a.valor_mensal) + (a.plano_ate && a.plano_ate >= hoje.slice(0,7) + '-01' ? ' · ' + esc(a.plano_nome || 'plano') : '') : '')}
+      ${f('Objetivo', esc(a.objetivo || ''))}${f('Responsável', esc(a.responsavel || ''))}
+      <div class="n11-f n11-full"><label>Observações</label><b>${esc(a.observacao || '') || '<span class="cinza">—</span>'}</b></div>
+      ${a.voltar_em ? `<div class="n11-f n11-full" style="border-color:#60a5fa66"><label>Chamar de volta em</label><b>${dataDe(a.voltar_em)}</b></div>` : ''}</div>
+    ${hist.length ? `<p class="n11-lbl">HISTÓRICO</p><div class="n11-hist">${hist.map(h => `<div><i style="background:${h[2]}"></i><span><b>${mesLbl(h[0])}</b> · ${esc(h[1])}</span></div>`).join('')}</div>` : ''}
+    <div class="acoes">${a.whatsapp ? `<a class="btn wpp" target="_blank" rel="noopener" href="${linkWpp(a.whatsapp, `Oi, ${primeiro(a.nome)}!`)}">${ICON.wpp} WhatsApp</a>` : ''}
+      <button class="btn sec" id="fi-editar">Editar ficha</button>
+      ${a.ativo ? '<button class="btn perigo" id="fi-saiu">Aluno saiu</button>' : '<button class="btn" id="fi-voltou">Aluno voltou</button>'}</div>
+    <div class="rodape-m"><button class="btn sec" data-fechar>Fechar</button></div>`, (m, fechar) => {
+    m.querySelector('#fi-editar').onclick = () => { fechar(); editarFicha(a); };
+    const s = m.querySelector('#fi-saiu'); if (s) s.onclick = () => { fechar(); perguntarSaida(a, true); };
+    const v = m.querySelector('#fi-voltou'); if (v) v.onclick = async () => {
+      if (!await confirmar({ titulo: 'ALUNO VOLTOU?', ok: 'Reativar', texto: `${esc(a.nome)} volta a ficar ativo. Lembre de colocar o valor da mensalidade e a turma na ficha de Alunos.` })) return;
+      await v3('admin_aluno_voltou', { id: a.id }); fechar(); await recarregarSilencioso(); await carregarNumeros(); desenharNumeros(); toast('Aluno reativado.'); };
+  });
+}
+function editarFicha(a){
+  modal(`<h2>FICHA DE <span class="verde">${esc(primeiro(a.nome).toUpperCase())}</span></h2><p class="sub">Nome, WhatsApp, nível, turma e valor ficam em <b>Alunos</b>. Aqui é o que alimenta os números.</p>
+    <div class="linha2"><div class="campo"><label>Data de nascimento</label><input type="date" id="fi-nasc" value="${esc(a.nascimento || '')}"></div>
+      <div class="campo"><label>Aluno desde (mês)</label><input type="month" id="fi-desde" value="${esc((a.aluno_desde || '').slice(0,7))}"></div></div>
+    <div class="campo"><label>Como conheceu</label><div class="turmas-sel" id="fi-orig">${ORIGENS.map(o => `<button type="button" class="${a.origem === o ? 'on' : ''}">${esc(o)}</button>`).join('')}</div></div>
+    <div class="campo"><label>Objetivo</label><div class="turmas-sel" id="fi-obj">${OBJETIVOS.map(o => `<button type="button" class="${a.objetivo === o ? 'on' : ''}">${esc(o)}</button>`).join('')}</div></div>
+    <div class="rodape-m"><button class="btn sec" data-fechar>Cancelar</button><button class="btn" id="fi-ok">Salvar</button></div>`, (m, fechar) => {
+    ['#fi-orig','#fi-obj'].forEach(s => m.querySelectorAll(s + ' button').forEach(b => b.onclick = () => { const on = b.classList.contains('on'); m.querySelectorAll(s + ' button').forEach(x => x.classList.remove('on')); if (!on) b.classList.add('on'); }));
+    m.querySelector('#fi-ok').onclick = async e => {
+      ocupado(e.target, true); const ds = m.querySelector('#fi-desde').value, o = m.querySelector('#fi-orig .on'), ob = m.querySelector('#fi-obj .on');
+      try { await v3('admin_aluno_ficha', { id: a.id, nascimento: m.querySelector('#fi-nasc').value || null, origem: o ? o.textContent : null, objetivo: ob ? ob.textContent : null, aluno_desde: ds ? ds + '-01' : null });
+        fechar(); await carregarNumeros(); desenharNumeros(); toast('Ficha salva.'); fichaAluno(a.id); }
+      catch(err){ ocupado(e.target, false); toast(err.message, true); }
+    };
+  });
+}
+function modalMotivo({ titulo, sub, nomeCampo, comEntrada, ok }, aoSalvar){
+  let motivo = null; const hoje = (NUM && NUM.hoje) || hojeISO();
+  modal(`<h2>${titulo}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}
+    ${nomeCampo ? `<div class="linha2"><div class="campo"><label>Nome</label><input id="mo-nome"></div><div class="campo"><label>WhatsApp (opcional)</label><input id="mo-wpp" type="tel" inputmode="numeric" placeholder="(22) 9…"></div></div>` : ''}
+    <div class="linha2">${comEntrada ? `<div class="campo"><label>Entrou em (mês)</label><input type="month" id="mo-ent"></div>` : ''}
+      <div class="campo"><label>Saiu em (mês)</label><input type="month" id="mo-saiu" value="${comEntrada ? '' : hoje.slice(0,7)}"></div></div>
+    <div class="campo"><label>Por que saiu?</label><div class="turmas-sel" id="mo-mot">${[...MOT_SAIDA, ...(comEntrada ? ['Não lembro'] : [])].map(o => `<button type="button" data-mo="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>
+    <div class="campo"><label>Observação (opcional)</label><input id="mo-obs" placeholder="Ex.: mudou o turno do trabalho"></div>
+    <div class="campo"><label>Chamar de volta em (opcional)</label><input type="date" id="mo-volta"><div class="cinza pequeno">Para quem saiu por um tempo (viagem, lesão). Aparece em "Chamar de volta".</div></div>
+    <div class="rodape-m"><button class="btn sec" data-fechar>${nomeCampo ? 'Fechar' : 'Pular'}</button>${nomeCampo ? '<button class="btn sec" id="mo-mais">Salvar e cadastrar outro</button>' : ''}<button class="btn" id="mo-ok">${ok}</button></div>`, (m, fechar) => {
+    const w = m.querySelector('#mo-wpp'); if (w) w.oninput = e => e.target.value = mascaraWpp(e.target.value);
+    m.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { motivo = b.dataset.mo; m.querySelectorAll('[data-mo]').forEach(x => x.classList.toggle('on', x === b)); });
+    const ler = () => ({ nome: nomeCampo ? m.querySelector('#mo-nome').value.trim() : null, whatsapp: w ? soNum(w.value) : null,
+      entrou: comEntrada && m.querySelector('#mo-ent').value ? m.querySelector('#mo-ent').value + '-01' : null,
+      saiu: m.querySelector('#mo-saiu').value ? m.querySelector('#mo-saiu').value + '-01' : null, motivo, obs: m.querySelector('#mo-obs').value, voltar: m.querySelector('#mo-volta').value || null });
+    const salvar = async (e, outro) => { const d = ler(); if (nomeCampo && !d.nome) return toast('Escreva o nome.', true);
+      ocupado(e.target, true); try { await aoSalvar(d); if (outro){ ocupado(e.target, false); toast(`${d.nome} cadastrado.`);
+          m.querySelectorAll('input').forEach(i => i.value = ''); motivo = null; m.querySelectorAll('[data-mo]').forEach(x => x.classList.remove('on')); m.querySelector('#mo-nome').focus(); }
+        else fechar(); } catch(err){ ocupado(e.target, false); toast(err.message, true); } };
+    m.querySelector('#mo-ok').onclick = e => salvar(e, false);
+    const mais = m.querySelector('#mo-mais'); if (mais) mais.onclick = e => salvar(e, true);
+  });
+}
+function perguntarSaida(a, desativar){
+  modalMotivo({ titulo: `POR QUE ${esc(primeiro(a.nome).toUpperCase())} <span style="color:var(--vermelho)">SAIU?</span>`, sub: 'Isso alimenta a análise de saídas em Números. Leva 10 segundos.', ok: desativar ? 'Confirmar saída' : 'Salvar motivo' }, async d => {
+    await v3('admin_aluno_saida', { id: a.id, saiu: d.saiu, motivo: d.motivo, obs: d.obs, voltar: d.voltar });
+    await recarregarSilencioso(); if (NUM){ await carregarNumeros(); if (ABA === 'numeros') desenharNumeros(); } toast('Saída registrada.');
+  });
+}
+function formExAluno(){
+  modalMotivo({ titulo: 'CADASTRAR <span style="color:var(--vermelho)">EX-ALUNO</span>', sub: 'Para quem saiu antes do sistema. Só o nome é obrigatório.', nomeCampo: true, comEntrada: true, ok: 'Salvar' }, async d => {
+    const r = await v3('admin_ex_aluno', { nome: d.nome, whatsapp: d.whatsapp || null, entrou: d.entrou, saiu: d.saiu, motivo: d.motivo, obs: d.obs, voltar: d.voltar });
+    if (!r.ok) throw new Error('Não foi possível salvar.');
+    await carregarNumeros(); if (ABA === 'numeros') desenharNumeros();
+  });
+}
+
+/* ---------- ENTRADAS E SAÍDAS ---------- */
+function numFluxo(){
+  const box = $('n11'), hoje = NUM.hoje, mesAt = hoje.slice(0,7), al = NUM.alunos;
+  const meses = Array.from({ length: 12 }, (_, i) => ymAdd(mesAt, i - 11));
+  if (!NUM_MES || !meses.includes(NUM_MES)) NUM_MES = mesAt;
+  const ent = ym => al.filter(a => a.aluno_desde && a.aluno_desde.slice(0,7) === ym), sai = ym => al.filter(a => a.saiu_em && a.saiu_em.slice(0,7) === ym);
+  const ativosEm = ym => { const f = fimMes(ym); return al.filter(a => (a.ativo || a.saiu_em) && (!a.aluno_desde || a.aluno_desde <= f) && (!a.saiu_em || a.saiu_em > f)).length; };
+  const E = meses.map(m => ent(m).length), Sd = meses.map(m => sai(m).length), T = meses.map(ativosEm), i = meses.indexOf(NUM_MES);
+  const saidas = al.filter(a => a.saiu_em && a.saiu_em >= meses[0] + '-01'), totS = saidas.length;
+  const mot = {}; saidas.forEach(a => { const k = a.motivo_saida || 'Não informado'; mot[k] = (mot[k] || 0) + 1; });
+  const motL = Object.entries(mot).sort((x, y) => (x[0] === 'Não informado') - (y[0] === 'Não informado') || y[1] - x[1]), maxM = Math.max(1, ...motL.map(x => x[1]));
+  const orig = {}; al.filter(a => a.aluno_desde && a.aluno_desde >= meses[0] + '-01').forEach(a => { const k = a.origem || 'Não informado'; orig[k] = (orig[k] || 0) + 1; });
+  const origL = Object.entries(orig).sort((x, y) => (x[0] === 'Não informado') - (y[0] === 'Não informado') || y[1] - x[1]), maxO = Math.max(1, ...origL.map(x => x[1]));
+  // leituras automáticas
+  const ins = [];
+  if (motL.length && motL[0][0] !== 'Não informado') ins.push(`<b>${esc(motL[0][0])}</b> é o motivo nº 1 de saída (${motL[0][1]} de ${totS}).${motL[0][0] === 'Horário' ? ' Vale pensar em abrir um horário novo.' : motL[0][0] === 'Financeiro' ? ' Oferecer o trimestral na conversa de saída pode segurar alguns.' : ''}`);
+  const comTempo = saidas.filter(a => a.aluno_desde); const cedo = comTempo.filter(a => diasEntre(a.aluno_desde, a.saiu_em) <= 92).length;
+  if (comTempo.length >= 3) ins.push(`<b>${cedo} de ${comTempo.length}</b> saídas aconteceram nos 3 primeiros meses de aula.${cedo / comTempo.length >= .4 ? ' Os novatos precisam de atenção extra.' : ''}`);
+  const tmp = saidas.filter(a => a.voltar_em); if (tmp.length) ins.push(`<b>${tmp.length}</b> saída(s) com data para chamar de volta. Eles aparecem em Alunos → Chamar de volta.`);
+  const tE = E.reduce((s, x) => s + x, 0), tS = Sd.reduce((s, x) => s + x, 0);
+  if (tE + tS) ins.push(`Nos últimos 12 meses: <b class="verde">+${tE}</b> entradas e <b style="color:var(--vermelho)">-${tS}</b> saídas. Saldo de <b>${tE - tS >= 0 ? '+' : ''}${tE - tS}</b> aluno(s).`);
+  if (origL.length && origL[0][0] !== 'Não informado') ins.push(`A maior parte dos alunos novos chega por <b>${esc(origL[0][0])}</b>.`);
+  const W = 640, H = 210, b = 26, n = 12, bw = (W - 30) / n, maxB = Math.max(3, ...E, ...Sd), minT = Math.min(...T), maxT = Math.max(...T, minT + 5);
+  const yB = v => H - b - v / maxB * 80, yT = v => 20 + (1 - (v - minT) / (maxT - minT || 1)) * 70;
+  let g = '';
+  meses.forEach((m, k) => { const x = 20 + k * bw + bw / 2, on = k === i;
+    g += `<rect x="${x - bw * .32}" y="${yB(E[k])}" width="${bw * .28}" height="${H - b - yB(E[k])}" rx="3" fill="#2bd576" opacity="${on ? 1 : .5}"/><rect x="${x + bw * .04}" y="${yB(Sd[k])}" width="${bw * .28}" height="${H - b - yB(Sd[k])}" rx="3" fill="#ef4444" opacity="${on ? 1 : .5}"/>
+      ${E[k] ? `<text x="${x - bw * .18}" y="${yB(E[k]) - 4}" text-anchor="middle" fill="#2bd576" font-size="10">${E[k]}</text>` : ''}${Sd[k] ? `<text x="${x + bw * .18}" y="${yB(Sd[k]) - 4}" text-anchor="middle" fill="#fca5a5" font-size="10">${Sd[k]}</text>` : ''}
+      <text x="${x}" y="${H - 8}" text-anchor="middle" fill="${on ? '#f2f2f2' : '#888'}" font-size="10" font-weight="${on ? 700 : 400}">${mesLbl(m)}</text>
+      <rect x="${20 + k * bw}" y="0" width="${bw}" height="${H}" fill="transparent" data-nmes="${m}" style="cursor:pointer"/>`; });
+  g = `<polyline points="${T.map((v, k) => `${20 + k * bw + bw / 2},${yT(v)}`).join(' ')}" fill="none" stroke="#60a5fa" stroke-width="2.2"/>` + T.map((v, k) => `<circle cx="${20 + k * bw + bw / 2}" cy="${yT(v)}" r="3" fill="#60a5fa"/>${k % 2 === 1 || k === i ? `<text x="${20 + k * bw + bw / 2}" y="${yT(v) - 7}" text-anchor="middle" fill="#bfdbfe" font-size="9.5">${v}</text>` : ''}`).join('') + g;
+  const eM = ent(NUM_MES), sM = sai(NUM_MES);
+  box.innerHTML = `
+    <div class="kpis"><div class="kpi" style="--k:var(--verde)"><div class="v">${E[i]}</div><div class="l">Entraram em ${mesLbl(NUM_MES)}${i ? ` · ${E[i - 1]} no mês anterior` : ''}</div></div>
+      <div class="kpi" style="--k:var(--vermelho)"><div class="v">${Sd[i]}</div><div class="l">Saíram em ${mesLbl(NUM_MES)}${i ? ` · ${Sd[i - 1]} no mês anterior` : ''}</div></div>
+      <div class="kpi" style="--k:var(--azul)"><div class="v">${E[i] - Sd[i] >= 0 ? '+' : ''}${E[i] - Sd[i]}</div><div class="l">Saldo do mês · ${T[i]} alunos no fim do mês</div></div>
+      <div class="kpi" style="--k:var(--amarelo)"><div class="v">${tE ? Math.round(tS / Math.max(1, T[0] + tE) * 100) : 0}%</div><div class="l">Taxa de saída em 12 meses</div></div></div>
+    <div class="n11-card"><div class="n11-cab"><b>Comparativo por mês</b><span class="cinza pequeno">toque num mês para ver quem entrou e saiu</span></div>
+      <svg viewBox="0 0 ${W} ${H}" class="n11-svg" id="n11-fl">${g}</svg>
+      <div class="n11-leg"><span><i style="background:#2bd576"></i>Entraram</span><span><i style="background:#ef4444"></i>Saíram</span><span><i style="background:#60a5fa"></i>Alunos ativos</span></div>
+      <p class="cinza pequeno" style="margin:6px 0 0">As entradas usam a data "Aluno desde". A partir de 2027, cada saída já vem com data e motivo.</p></div>
+    <div class="n11-2">
+      <div class="n11-card"><div class="n11-cab"><b class="verde">Quem entrou · ${mesLbl(NUM_MES)}</b></div>${eM.map(a => `<div class="n11-li" data-nficha="${a.id}" style="cursor:pointer"><div class="q"><b>${esc(a.nome)}</b><span class="cinza pequeno">${esc([nivelNome(a.nivel_ids[0]), a.origem].filter(Boolean).join(' · '))}</span></div><span class="selo ok">NOVO</span></div>`).join('') || '<p class="cinza pequeno">Ninguém entrou neste mês.</p>'}</div>
+      <div class="n11-card"><div class="n11-cab"><b style="color:var(--vermelho)">Quem saiu e por quê · ${mesLbl(NUM_MES)}</b></div>${sM.map(a => `<div class="n11-li" data-nficha="${a.id}" style="cursor:pointer"><div class="q"><b>${esc(a.nome)}</b><span class="cinza pequeno">${esc(a.obs_saida || (a.aluno_desde ? 'ficou ' + Math.max(1, Math.round(diasEntre(a.aluno_desde, a.saiu_em) / 30.44)) + ' meses' : ''))}</span></div><span class="selo" style="background:${(MOT_COR[a.motivo_saida] || '#737373')}22;color:${MOT_COR[a.motivo_saida] || '#a3a3a3'}">${esc((a.motivo_saida || 'Sem motivo').toUpperCase())}</span></div>`).join('') || '<p class="cinza pequeno">Ninguém saiu neste mês.</p>'}</div></div>
+    <div class="n11-2">
+      <div class="n11-card"><div class="n11-cab"><b>Por que os alunos saem</b><span class="cinza pequeno">últimos 12 meses · ${totS} saída(s)</span></div>
+        ${motL.map(([k, v]) => `<div class="n11-mb"><span>${esc(k)}</span><div class="n11-bar"><i style="width:${v / maxM * 100}%;background:${MOT_COR[k] || '#737373'}"></i></div><b>${v}</b></div>`).join('') || '<p class="cinza pequeno">Sem saídas registradas ainda.</p>'}</div>
+      <div class="n11-card"><div class="n11-cab"><b>De onde vêm os alunos novos</b><span class="cinza pequeno">últimos 12 meses</span></div>
+        ${origL.map(([k, v]) => `<div class="n11-mb"><span>${esc(k)}</span><div class="n11-bar"><i style="width:${v / maxO * 100}%;background:#2bd576"></i></div><b>${v}</b></div>`).join('') || '<p class="cinza pequeno">Preencha "Como conheceu" na ficha dos alunos novos.</p>'}</div></div>
+    ${ins.length ? `<div class="n11-ins"><b>O que os números mostram</b>${ins.map(t => `<div>• ${t}</div>`).join('')}</div>` : ''}`;
+  box.querySelectorAll('[data-nmes]').forEach(r => r.onclick = () => { NUM_MES = r.dataset.nmes; numFluxo(); });
+  ligarFichaLinks(box);
+}
+async function numRepos(){
+  // estatísticas antigas de reposição, dentro da sub-aba
+  const box = $('n11'), real = $('p-miolo');
+  const orig = real.id; real.id = 'p-miolo-real'; box.id = 'p-miolo';
+  try { await abaNumerosAntiga(); } finally { box.id = 'n11'; real.id = orig; }
+}
+
+/* ao desmarcar "Aluno ativo" na ficha de Alunos, pergunta o motivo */
+function aposSalvarAluno(antes, ativoAgora, id){
+  if (antes && antes.ativo && !ativoAgora){ const a = { id, nome: antes.nome }; setTimeout(() => perguntarSaida(a, false), 400); }
+  else if (antes && !antes.ativo && ativoAgora) v3('admin_aluno_voltou', { id }).catch(() => {});
+}
+
+
+/* abas do painel: roda do mouse rola para o lado e a aba ativa fica visível */
+const desenharPainelV11 = desenharPainel;
+desenharPainel = function(){
+  const r = desenharPainelV11.apply(this, arguments);
+  const n = document.querySelector('.p-abas');
+  if (n){ n.onwheel = e => { if (n.scrollWidth > n.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ n.scrollLeft += e.deltaY; e.preventDefault(); } };
+    const on = n.querySelector('button.on'); if (on && n.scrollWidth > n.clientWidth) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+  return r;
+};
 </script>
 </body>
 </html>

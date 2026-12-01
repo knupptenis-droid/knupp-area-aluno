@@ -3378,7 +3378,7 @@ function ligarPlanos(root){
   const com = box.dataset.commensal === '1';
   box.querySelectorAll('[data-v10pl]').forEach(b => b.onclick = () => { PL_SEL = b.dataset.v10pl; box.outerHTML = htmlPlanos(com); ligarPlanos(root); });
   box.querySelector('[data-v10ir]').onclick = () => {
-    if (PL_SEL === 'm'){ document.querySelectorAll('.fundo-modal').forEach(f => f.remove()); S.irMensal = true; if (S.aba !== 'fin'){ S.aba = 'fin'; desenharApp(); } else irParaFatura(); return; }
+    if (PL_SEL === 'm'){ document.querySelectorAll('.fundo-modal').forEach(f => f.remove()); pagarMensal(); return; }
     checkoutPlano(PL_SEL);
   };
 }
@@ -3556,16 +3556,50 @@ tabFin = function(){
   c.querySelectorAll('.banner-plano, .plano-ativo').forEach(x => x.remove());
   const st = estadoAluno(), sub = c.querySelector('.secao-s');
   if (st.tipo === 'planos' && sub){
-    if (!S.irMensal) PL_SEL = 't';
+    PL_SEL = 't';
     const w = document.createElement('div'); w.className = 'v10-topo'; w.innerHTML = htmlPlanos(true);
     sub.insertAdjacentElement('afterend', w); ligarPlanos(w);
-    const fat = c.querySelector('.fatura'); if (fat) fat.insertAdjacentHTML('beforebegin', '<p class="v10-esc-t" style="margin:18px 2px 8px">PAGAR SÓ O MÊS (MENSAL)</p>');
+    // o QR Code só aparece depois que o aluno escolhe o plano
+    const fat = c.querySelector('.fatura'); if (fat) fat.remove();
   } else if (['pago','plano'].includes(st.tipo) && sub){
     const h = cardCompacto();
     if (h){ sub.insertAdjacentHTML('afterend', `<div class="v10-topo">${h}</div>`); const b = c.querySelector('[data-v10ver]'); if (b) b.onclick = modalPlanos; }
   }
-  if (S.irMensal){ S.irMensal = false; setTimeout(irParaFatura, 60); }
 };
+function pagarMensal(){
+  const a = alunoSel(), st = estadoAluno(), m = st.cur; if (!m) return;
+  const valor = valorCobrar(m), pix = pixCopiaCola(valor, 'KNUPP' + m.id);
+  const t1 = Number(cfg('taxa_credito_1x') || 3.15), cartao = Math.ceil(valor / (1 - t1 / 100));
+  modal(`<h2>PLANO <span class="verde">MENSAL</span></h2><p class="sub">Mensalidade de ${esc(nomeMes(m.competencia))} · vence ${dataCurta(m.vencimento)}</p>
+    <p class="v10-lbl">FORMA DE PAGAMENTO</p>
+    <div class="v10-opts"><button type="button" class="v10-opt on" data-fm="pix"><span><b>PIX</b><small>Confirmação na hora</small></span><em>${r0x(valor)}</em></button>
+      <button type="button" class="v10-opt" data-fm="cartao"><span><b>Cartão · 1x</b><small>Crédito, na maquininha na aula</small></span><em>${r0x(cartao)}</em></button></div>
+    <div id="pm-corpo"></div><div class="rodape-m"><button class="btn sec" data-fechar>Voltar</button></div>`, (mm, fechar) => {
+    const corpo = mm.querySelector('#pm-corpo');
+    const desenhar = f => {
+      mm.querySelectorAll('[data-fm]').forEach(b => b.classList.toggle('on', b.dataset.fm === f));
+      corpo.innerHTML = f === 'pix' ? (pix ? `<div class="pix-box" style="margin-top:14px"><div class="qr">${qrSvg(pix)}</div>
+          <p class="cinza pequeno" style="text-align:center;margin:10px 0">Escaneie o QR Code no app do banco ou copie o código:</p>
+          <div class="pix-codigo">${esc(pix)}</div><button class="btn" id="pm-copiar" style="margin-top:12px">Copiar código PIX</button></div>
+          <button class="btn sec" id="pm-paguei" style="margin-top:10px">Já paguei</button>`
+          : '<div class="aviso amarelo" style="margin-top:14px">O PIX ainda não foi configurado. Fale com o professor para pagar.</div>')
+        : `<p class="cinza pequeno" style="margin:14px 0 0">Você paga <b>${dinheiro(cartao)}</b> na maquininha, na sua próxima aula (inclui a taxa do cartão).</p><button class="btn" id="pm-cartao" style="margin-top:12px">Combinado, vou pagar no cartão</button>`;
+      const cp = corpo.querySelector('#pm-copiar'); if (cp) cp.onclick = () => copiar(pix);
+      const jp = corpo.querySelector('#pm-paguei'); if (jp) jp.onclick = async () => {
+        try { await apiAluno('aluno_informar_pagamento', { mensalidade_id: m.id }); toast('Aviso enviado! O professor confere e confirma.'); } catch(e){ toast(e.message, true); }
+        fechar(); const w = cfg('professor_whatsapp');
+        if (w) modal(`<h2>ENVIAR <span class="verde">COMPROVANTE?</span></h2><p class="sub">Opcional, mas agiliza a confirmação.</p>
+          <a class="btn wpp" target="_blank" rel="noopener" href="${linkWpp(w, `Oi, professor! Paguei a mensalidade de ${nomeMes(m.competencia)} (${a.nome}). Segue o comprovante:`)}">${ICON.wpp} Mandar no WhatsApp</a>
+          <div class="rodape-m"><button class="btn sec" data-fechar>Agora não</button></div>`);
+        carregarApp(true); };
+      const ct = corpo.querySelector('#pm-cartao'); if (ct) ct.onclick = async e => { ocupado(e.target, true);
+        try { const r = await apiAluno('aluno_pagar_cartao', { mensalidade_id: m.id }); toast(r.ok ? 'Combinado! Leve o cartão na próxima aula.' : 'Não foi possível.', !r.ok); } catch(err){ toast(err.message, true); }
+        fechar(); carregarApp(true); };
+    };
+    mm.querySelectorAll('[data-fm]').forEach(b => b.onclick = () => desenhar(b.dataset.fm));
+    desenhar('pix');
+  });
+}
 function irParaFatura(){ const f = document.querySelector('#app-conteudo .fatura'); if (!f) return; f.scrollIntoView({ behavior: 'smooth', block: 'start' }); f.classList.add('v10-fatura-alvo'); setTimeout(() => f.classList.remove('v10-fatura-alvo'), 2200); }
 // menu: cadeado na reposição quando está em atraso
 const desenharAppV9 = desenharApp;

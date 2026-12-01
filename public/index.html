@@ -516,6 +516,7 @@ button.kpi{text-align:left;color:var(--branco);cursor:pointer;font:inherit}
 .v10-escolha{background:#101010;border-top:1px dashed rgba(255,255,255,.14);padding:12px 12px 14px}
 .v10-esc-t{display:flex;align-items:center;gap:6px;font-size:.7rem;letter-spacing:.12em;font-weight:700;color:var(--branco);margin:2px 2px 10px}
 .v10-esc-t svg{width:14px;height:14px;color:var(--verde)}.v10-esc-t span{letter-spacing:0;font-weight:400;color:var(--cinza)}
+.v10-pg{font-weight:600;color:#e5e5e5}.v10-pg i{font-style:normal;font-weight:400;color:var(--cinza)}
 .v10-esc-d{font-size:.74rem;color:var(--cinza);margin:-6px 2px 10px}
 .v10-escolha .v10-row{flex-wrap:nowrap;align-items:center}
 .v10-escolha .v10-row b{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
@@ -3355,13 +3356,14 @@ function bannerPlanosHtml(V, comMensal){
     <div class="v10-cmp"><div><small>Mensal</small><s>${dinheiro(V.m.mes).replace(',00','')}</s></div><i>→</i><div><small>No ${p.n.toLowerCase()}</small><b>${dinheiro(p.mes).replace(',00','')}</b></div></div>
     <p class="v10-txt">${k === 's' ? `Um pagamento só, 6 meses de evolução${brindeId() ? ' e a camisa Knupp Tênis de presente' : ''}.` : 'Um pagamento só e 3 meses seguidos de evolução.'}</p></div>`;
 }
+const r0x = v => dinheiro(v).replace(',00','');
 function htmlPlanos(comMensal){
   const V = valoresPlanos(), f = faseCamp(), cb = cobSel();
   if (!comMensal && PL_SEL === 'm') PL_SEL = 't';
   const lista = (comMensal ? ['m','t','s'] : ['t','s']).map(k => {
     const p = V[k];
     const sub = k === 'm' ? `Só ${mesNome(V.t.meses[0] || hojeV())}${f.marketing && cb.valor_reajustado ? ` · ${dinheiro(cb.valor_reajustado).replace(',00','')} a partir de ${mesNome(CAMP().vigencia)}` : ''}`
-      : `${dinheiro(p.pix).replace(',00','')} no PIX · ${p.per.toLowerCase()}`;
+      : `<b class="v10-pg">${r0x(p.pix)} no PIX <i>ou</i> no cartão</b><br>${p.per.toLowerCase()}`;
     return `<button type="button" class="v10-pl ${PL_SEL === k ? 'sel' : ''} ${k === 't' ? 'rec' : ''}" data-v10pl="${k}"><span class="v10-radio"></span><span class="v10-plc">
       <span class="v10-row"><b>${p.n}${k === 't' ? ` <span class="v10-badge">${SVG_STAR}MAIS ESCOLHIDO</span>` : ''}</b><span class="v10-pm ${k}">${dinheiro(p.mes).replace(',00','')}<small>/mês</small></span></span>
       <span class="v10-sub">${sub}</span>${k === 's' && brindeId() ? `<span class="v10-gift">+ Camisa Knupp Tênis de presente</span>` : ''}</span></button>`;
@@ -3524,6 +3526,7 @@ tabInicio = function(){
   tabInicioV9();
   const c = $('app-conteudo'); if (!c || !S.dados.cobranca) return;
   c.querySelectorAll('.banner-plano, .plano-ativo, .aviso.erro').forEach(x => x.remove());
+  PL_SEL = 't';
   const st = estadoAluno(), prox = c.querySelector('.prox'); if (!prox) return;
   let html = '';
   if (st.tipo === 'atraso') html = cardAtraso(st.atrasadas) + cardComunicado() + cardBloqueio();
@@ -3553,7 +3556,7 @@ tabFin = function(){
   c.querySelectorAll('.banner-plano, .plano-ativo').forEach(x => x.remove());
   const st = estadoAluno(), sub = c.querySelector('.secao-s');
   if (st.tipo === 'planos' && sub){
-    if (!S.irMensal) PL_SEL = PL_SEL === 'm' ? 't' : PL_SEL;
+    if (!S.irMensal) PL_SEL = 't';
     const w = document.createElement('div'); w.className = 'v10-topo'; w.innerHTML = htmlPlanos(true);
     sub.insertAdjacentElement('afterend', w); ligarPlanos(w);
     const fat = c.querySelector('.fatura'); if (fat) fat.insertAdjacentHTML('beforebegin', '<p class="v10-esc-t" style="margin:18px 2px 8px">PAGAR SÓ O MÊS (MENSAL)</p>');

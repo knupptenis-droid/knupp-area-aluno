@@ -4052,6 +4052,49 @@ desenharPainel = function(){
     const on = n.querySelector('button.on'); if (on && n.scrollWidth > n.clientWidth) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
   return r;
 };
+
+/* =========================================================
+   Mantém a posição da tela ao salvar algo (não volta pro topo)
+   ========================================================= */
+(function(){
+  const pn = () => document.getElementById('painel');
+  let abaVista = null, alturaMax = 0, timer = null;
+  const natural = m => { const k = m.lastElementChild; if (!k) return 0; return Math.ceil(k.getBoundingClientRect().bottom - m.getBoundingClientRect().top + 8); };
+  const travar = () => {
+    const m = document.getElementById('p-miolo'); if (!m) return;
+    if (abaVista !== ABA){ abaVista = ABA; alturaMax = 0; m.style.minHeight = ''; return; }
+    alturaMax = Math.max(alturaMax, natural(m)); m.style.minHeight = alturaMax + 'px';
+    clearTimeout(timer);
+    timer = setTimeout(() => { // tudo carregado: ajusta a altura ao conteúdo, sem mexer na rolagem
+      const p = pn(), mm = document.getElementById('p-miolo'); if (!p || !mm || abaVista !== ABA) return;
+      const fora = p.scrollHeight - mm.offsetHeight, precisa = p.scrollTop + p.clientHeight - fora;
+      alturaMax = Math.max(natural(mm), precisa); mm.style.minHeight = alturaMax + 'px';
+    }, 2500);
+  };
+  const desenharPainelV12 = desenharPainel;
+  desenharPainel = function(){
+    const p = pn(), y = p ? p.scrollTop : 0, mesma = abaVista === ABA, m0 = document.getElementById('p-miolo'), h = m0 ? Math.max(alturaMax, natural(m0), m0.offsetHeight) : 0;
+    const r = desenharPainelV12.apply(this, arguments);
+    const m = document.getElementById('p-miolo');
+    if (mesma && m){ alturaMax = h; m.style.minHeight = h + 'px'; if (p) p.scrollTop = y; }
+    else { abaVista = ABA; alturaMax = 0; if (p) p.scrollTop = 0; }
+    return r;
+  };
+  new MutationObserver(() => { if (pn() && !pn().classList.contains('oculto')) travar(); })
+    .observe(document.getElementById('painel'), { childList: true, subtree: true });
+
+  // área do aluno: recarregar os dados não joga a tela pro topo
+  const desenharAppV12 = desenharApp; let abaApp = null;
+  desenharApp = function(){
+    const y = window.scrollY, mesma = abaApp === S.aba, c = document.getElementById('app-conteudo'), h = c ? c.offsetHeight : 0;
+    if (mesma && c) c.style.minHeight = h + 'px';
+    const r = desenharAppV12.apply(this, arguments);
+    abaApp = S.aba;
+    const c2 = document.getElementById('app-conteudo');
+    if (mesma){ window.scrollTo(0, y); setTimeout(() => { if (c2) c2.style.minHeight = ''; }, 1500); } else if (c2) c2.style.minHeight = '';
+    return r;
+  };
+})();
 </script>
 </body>
 </html>

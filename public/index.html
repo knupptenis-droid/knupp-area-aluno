@@ -1760,7 +1760,7 @@ function cartaHorario(h){
         <span>${r.status === 'pendente' ? 'Aguardando confirmação' : 'Confirmado'}${r.whatsapp ? ' · ' + fmtWpp(r.whatsapp) : ''}</span></div>
         <div class="btns">${r.status === 'pendente' ? botaoConfirmar(r,h) : `<span class="selo ok">Confirmado</span>`}
         <button class="btn perigo mini" data-recusar="${r.id}">${r.status === 'pendente' ? 'Recusar' : 'Tirar'}</button></div></div>`).join('')}
-      ${outros.map(r => `<div class="item"><div class="q"><span>${esc(r.nome)} — ${(STATUS_RES[r.status]||[])[1] || r.status}${r.perdeu_credito ? ' (perdeu o crédito)' : ''}</span></div></div>`).join('')}</div>` : ''}
+      ${outros.map(r => `<div class="item"><div class="q"><span>${esc(r.nome)} — ${statusAdm(r.status)}${r.perdeu_credito ? ' (perdeu o crédito)' : ''}</span></div></div>`).join('')}</div>` : ''}
     ${h.status !== 'cancelado' && futuro ? `<div class="ph-acoes">
       <button class="btn sec mini" data-editar="${h.id}">Editar</button>
       ${new Date(h.abre_em) > Date.now() ? `<button class="btn sec mini" data-abrir="${h.id}">Abrir agora</button>` : ''}
@@ -1929,7 +1929,7 @@ function formAluno(a){
       ${creds.length ? `<div class="lista">${creds.map(c => `<div class="item"><div class="q"><b>${c.origem === 'chuva' ? 'Chuva' : c.origem === 'devolucao' ? 'Devolução' : 'Manual'}${c.motivo ? ' · ' + esc(c.motivo) : ''}</b>
           <span>Criado ${dataDe(c.criado_em)} · vence ${dataDe(c.expira_em)}</span></div><span class="selo ${(STC[c.status]||['cinza'])[0]}">${(STC[c.status]||['',c.status])[1]}</span>
           ${c.status === 'disponivel' ? `<button class="btn perigo mini" data-rmc="${c.id}">Remover</button>` : ''}</div>`).join('')}</div>` : '<p class="cinza pequeno">Nenhum crédito ainda.</p>'}
-      ${reservas.length ? `<div class="p-titulo"><h2 style="font-size:1.5rem">HISTÓRICO</h2></div><div class="lista">${reservas.map(({r,h}) => `<div class="item"><div class="q"><b>${diaCompleto(h.data)} · ${fmtHora(h.hora)}</b></div><span class="selo ${(STATUS_RES[r.status]||['cinza'])[0]}">${(STATUS_RES[r.status]||['',r.status])[1]}</span></div>`).join('')}</div>` : ''}`}
+      ${reservas.length ? `<div class="p-titulo"><h2 style="font-size:1.5rem">HISTÓRICO</h2></div><div class="lista">${reservas.map(({r,h}) => `<div class="item"><div class="q"><b>${diaCompleto(h.data)} · ${fmtHora(h.hora)}</b></div><span class="selo ${(STATUS_RES[r.status]||['cinza'])[0]}">${statusAdm(r.status)}</span></div>`).join('')}</div>` : ''}`}
     <div class="rodape-m">${novo ? '' : '<button class="btn perigo auto" id="fa-del">Excluir</button>'}<button class="btn sec" data-fechar>Voltar</button><button class="btn" id="fa-salvar">Salvar</button></div>`,
   (m, fechar) => {
     ligarSeletor(m);
@@ -2122,6 +2122,7 @@ function abaAjustes(){
 /* =========================================================
    PAINEL v3 (área do aluno)
    ========================================================= */
+const statusAdm = st => ({ cancelada_aluno: 'Cancelada pelo aluno', recusada: 'Recusada por você', nao_escolhida: 'Outro horário escolhido' })[st] || (STATUS_RES[st] || [])[1] || st;
 const v3 = (fn, body) => post('/v3/' + fn, body || {});
 async function carregarPainel(){
   try { ADM = await v3('admin_dados_v3'); } catch(e){ if (e.status !== 401) toast(e.message, true); return; }

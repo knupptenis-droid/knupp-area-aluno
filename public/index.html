@@ -1092,7 +1092,7 @@ function tabAulas(){
   $('app-conteudo').innerHTML = `
     <h2 class="secao-t">MINHA <span class="verde">TURMA</span></h2>
     ${turmas.length ? `<div class="carta" style="padding:4px 18px">${turmas.map(t => `<div class="minha"><div class="q"><b>${SEM_L[t.dia_semana].replace(/^./, x => x.toUpperCase())} · ${fmtHora(t.hora)}</b>
-        <span>${esc(t.nome || '')}${t.nome ? ' · ' : ''}${esc(c.local_nome || 'Clube Militar')}</span></div>${t.nivel_id ? chipNivel(t.nivel_id) : ''}</div>`).join('')}</div>`
+        <span>${esc(t.nome || '')}${t.nome ? ' · ' : ''}${esc(c.local_nome || 'Clube Militar')}</span></div><div class="niveis">${chipsNiveis(niveisTurma(t))}</div></div>`).join('')}</div>`
       : `<div class="vazio">Sua turma ainda não foi cadastrada no sistema.</div>`}
     <div class="secao"><h2 class="secao-t">DIÁRIO DE <span class="verde">AULAS</span></h2>
       <p class="secao-s">O que foi treinado e o recado do professor para você.</p>
@@ -2179,9 +2179,9 @@ async function abaHoje(){
     const aula = t.aula, pres = Object.fromEntries(dia.presencas.filter(p => aula && p.aula_id === aula.id).map(p => [p.aluno_id, p]));
     const lista = [...t.aluno_ids.map(id => ({ id, tipo: 'fixo' })), ...t.reposicoes.filter(r => !t.aluno_ids.includes(r.aluno_id)).map(r => ({ id: r.aluno_id, tipo: 'repo' }))];
     const cancelada = aula && aula.status === 'cancelada';
-    return `<div class="ph" data-turma="${t.turma_id}" style="border-left:3px solid ${esc(t.nivel_id ? corDe([t.nivel_id]) : 'var(--verde)')}">
+    return `<div class="ph" data-turma="${t.turma_id}" style="border-left:3px solid ${esc(corDe(niveisTurma(t)))}">
       <div class="ph-cab"><div class="hora">${fmtHoraBig(t.hora)}</div><div class="q"><b>${esc(t.nome || 'Turma')}</b>
-        <div class="niveis" style="margin-top:4px">${t.nivel_id ? chipNivel(t.nivel_id) : ''}</div></div>
+        <div class="niveis" style="margin-top:4px">${chipsNiveis(niveisTurma(t))}</div></div>
         <span class="selo ${cancelada ? 'verm' : aula ? 'ok' : 'cinza'}">${cancelada ? 'Cancelada' : aula ? 'Chamada feita' : 'Pendente'}</span></div>
       <div class="ph-res">${lista.length ? lista.map(({ id, tipo }) => { const p = pres[id] || {}; const st = p.status || (tipo === 'repo' ? 'reposicao' : 'presente');
         return `<div class="item chamada-linha" data-aluno="${id}" data-tipo="${tipo}"><div class="q"><b>${esc(nomeAluno(id))}</b>
@@ -2234,9 +2234,9 @@ function abaTurmas(){
     <div class="aviso">As turmas fixas alimentam a chamada do dia, o "dia de chuva" e a próxima aula que o aluno vê no app.</div>
     ${porDia.length ? porDia.map(([d, ts]) => `<div class="dia"><h3>${SEM_L[d].replace(/^./, x => x.toUpperCase())}</h3><span>${ts.length} turma(s)</span></div>
       ${ts.map(t => { const livres = t.capacidade - t.aluno_ids.length;
-        return `<div class="ph clicavel" data-t="${t.id}" style="border-left:3px solid ${esc(t.nivel_id ? corDe([t.nivel_id]) : 'var(--verde)')};cursor:pointer">
+        return `<div class="ph clicavel" data-t="${t.id}" style="border-left:3px solid ${esc(corDe(niveisTurma(t)))};cursor:pointer">
         <div class="ph-cab"><div class="hora">${fmtHoraBig(t.hora)}</div><div class="q"><b>${esc(t.nome || 'Turma')}</b>${t.ativo ? '' : ' <span class="selo cinza">Inativa</span>'}
-          <div class="niveis" style="margin:4px 0">${t.nivel_id ? chipNivel(t.nivel_id) : ''}</div><span>${t.aluno_ids.map(id => esc(nomeAluno(id))).join(', ') || 'Sem alunos'}</span></div>
+          <div class="niveis" style="margin:4px 0">${chipsNiveis(niveisTurma(t))}</div><span>${t.aluno_ids.map(id => esc(nomeAluno(id))).join(', ') || 'Sem alunos'}</span></div>
           <div style="text-align:right"><div class="ocup">${t.aluno_ids.length}/${t.capacidade}</div>${livres > 0 ? `<span class="selo ok">+${livres} vaga${livres > 1 ? 's' : ''}</span>` : '<span class="selo cinza">Cheia</span>'}</div></div></div>`; }).join('')}`).join('')
     : '<div class="vazio"><span class="bebas">Nenhuma turma ainda</span>Crie suas turmas fixas (ex.: Terça 18h · Intermediário) e coloque os alunos.</div>'}`;
   $('nova-t').onclick = () => formTurma();
@@ -2248,8 +2248,9 @@ function formTurma(t){
   modal(`<h2>${novo ? 'NOVA' : 'EDITAR'} <span class="verde">TURMA</span></h2><div id="ft-msg"></div>
     <div class="linha2"><div class="campo"><label>Dia</label><select id="ft-dia">${[1,2,3,4,5,6,0].map(d => `<option value="${d}" ${t.dia_semana === d ? 'selected' : ''}>${SEM_L[d]}</option>`).join('')}</select></div>
     <div class="campo"><label>Hora</label><input type="time" id="ft-hora" value="${esc(String(t.hora).slice(0,5))}" step="900"></div></div>
-    <div class="linha2"><div class="campo"><label>Nível</label><select id="ft-nivel"><option value="">—</option>${ADM.niveis.map(n => `<option value="${n.id}" ${t.nivel_id === n.id ? 'selected' : ''}>${esc(n.nome)}</option>`).join('')}</select></div>
-    <div class="campo"><label>Capacidade</label><input type="number" id="ft-cap" min="1" max="12" value="${t.capacidade}"></div></div>
+    <div class="campo"><label>Níveis da turma (pode marcar mais de um)</label>${seletorNiveis(novo ? [] : niveisTurma(t))}
+      <div class="ft-niv-rodape"><span class="cinza pequeno" id="ft-niv-txt"></span><button type="button" class="btn sec auto mini" id="ft-todos">Liberar para todos os níveis</button></div></div>
+    <div class="linha2"><div class="campo"><label>Capacidade</label><input type="number" id="ft-cap" min="1" max="12" value="${t.capacidade}"></div><div></div></div>
     <div class="campo"><label>Nome (opcional)</label><input id="ft-nome" value="${esc(t.nome || '')}" placeholder="Ex.: Quarteto Intermediário"></div>
     <label>Alunos (<span id="ft-n">${sel.size}</span>)</label>
     <div class="campo"><input id="ft-q" placeholder="Buscar aluno…"></div><div class="alunos-check" id="ft-lista"></div>
@@ -2257,18 +2258,23 @@ function formTurma(t){
     <div class="rodape-m">${novo ? '' : '<button class="btn perigo auto" id="ft-del">Apagar</button>'}<button class="btn sec" data-fechar>Voltar</button><button class="btn" id="ft-ok">Salvar</button></div>`,
   (m, fechar) => {
     const desenhar = () => {
-      const q = m.querySelector('#ft-q').value.toLowerCase(), niv = +m.querySelector('#ft-nivel').value;
+      const q = m.querySelector('#ft-q').value.toLowerCase(), nivs = lerSeletor(m);
+      const txt = m.querySelector('#ft-niv-txt'); if (txt) txt.textContent = nivs.length ? `Só ${nivs.map(nivelNome).join(', ')}.` : 'Nenhum marcado = aberta para todos os níveis.';
+      const bate = a => nivs.length && a.nivel_ids.some(n => nivs.includes(n));
       const lista = ADM.alunos.filter(a => a.ativo && (!q || a.nome.toLowerCase().includes(q)))
-        .sort((x, y) => (sel.has(y.id) - sel.has(x.id)) || ((niv && y.nivel_ids.includes(niv)) - (niv && x.nivel_ids.includes(niv))) || x.nome.localeCompare(y.nome));
+        .sort((x, y) => (sel.has(y.id) - sel.has(x.id)) || (bate(y) - bate(x)) || x.nome.localeCompare(y.nome));
       m.querySelector('#ft-lista').innerHTML = lista.map(a => `<label class="check-linha"><input type="checkbox" data-a="${a.id}" ${sel.has(a.id) ? 'checked' : ''}>
         <span style="flex:1">${esc(a.nome)}</span><span class="niveis">${a.nivel_ids.map(chipNivel).join('')}</span></label>`).join('');
       m.querySelectorAll('[data-a]').forEach(c => c.onchange = () => { c.checked ? sel.add(+c.dataset.a) : sel.delete(+c.dataset.a); m.querySelector('#ft-n').textContent = sel.size; });
     };
-    m.querySelector('#ft-q').oninput = desenhar; m.querySelector('#ft-nivel').onchange = desenhar; desenhar();
+    m.querySelector('#ft-q').oninput = desenhar; ligarSeletor(m);
+    m.querySelectorAll('[data-niv]').forEach(b => b.addEventListener('click', desenhar));
+    m.querySelector('#ft-todos').onclick = () => { m.querySelectorAll('[data-niv].on').forEach(b => b.classList.remove('on')); desenhar(); };
+    desenhar();
     m.querySelector('#ft-ok').onclick = async e => {
       ocupado(e.target, true);
       try { await v3('admin_salvar_turma', { id: novo ? null : t.id, nome: m.querySelector('#ft-nome').value, dia: +m.querySelector('#ft-dia').value,
-        hora: m.querySelector('#ft-hora').value, nivel_id: +m.querySelector('#ft-nivel').value || null, capacidade: +m.querySelector('#ft-cap').value || 4,
+        hora: m.querySelector('#ft-hora').value, nivel_ids: lerSeletor(m), capacidade: +m.querySelector('#ft-cap').value || 4,
         aluno_ids: [...sel], ativo: m.querySelector('#ft-ativo').checked }); fechar(); recarregar('Turma salva.'); }
       catch(err){ ocupado(e.target, false); m.querySelector('#ft-msg').innerHTML = `<div class="aviso erro">${esc(err.message)}</div>`; }
     };
@@ -3815,15 +3821,15 @@ function donut(partes, centro, sub){
 
 /* ---------- TURMAS: ocupação ---------- */
 function numTurmas(){
-  const box = $('n11'), ts = NUM.turmas.filter(t => !NUM_NIVEL || String(t.nivel_id) === NUM_NIVEL);
+  const box = $('n11'), ts = NUM.turmas.filter(t => !NUM_NIVEL || !niveisTurma(t).length || niveisTurma(t).map(String).includes(NUM_NIVEL));
   const al = id => NUM.alunos.find(a => a.id === id);
   const vagasT = t => Math.max(0, t.capacidade - t.aluno_ids.length);
   const totCap = ts.reduce((s, t) => s + t.capacidade, 0), totOc = ts.reduce((s, t) => s + Math.min(t.aluno_ids.length, t.capacidade), 0);
   const livres = ts.reduce((s, t) => s + vagasT(t), 0), lotadas = ts.filter(t => t.aluno_ids.length >= t.capacidade).length, vazias = ts.filter(t => t.aluno_ids.length / t.capacidade <= .5).length;
   const cor = p => p >= 1 ? '#2bd576' : p >= .75 ? '#86efac' : p >= .5 ? '#f5c84a' : '#ef4444';
   const dias = [1,2,3,4,5,6,0].filter(d => ts.some(t => t.dia_semana === d));
-  const niveisUsados = [...new Set(NUM.turmas.map(t => t.nivel_id).filter(Boolean))];
-  const porNivel = niveisUsados.map(n => ({ n, ts: NUM.turmas.filter(t => t.nivel_id === n && vagasT(t) > 0).sort((a, b) => vagasT(b) - vagasT(a)) }));
+  const niveisUsados = [...new Set(NUM.turmas.flatMap(t => niveisTurma(t)).filter(Boolean))];
+  const porNivel = niveisUsados.map(n => ({ n, ts: NUM.turmas.filter(t => (!niveisTurma(t).length || niveisTurma(t).includes(n)) && vagasT(t) > 0).sort((a, b) => vagasT(b) - vagasT(a)) }));
   box.innerHTML = !NUM.turmas.length ? '<div class="vazio">Nenhuma turma cadastrada. Cadastre em <b>Turmas</b> para ver a ocupação.</div>' : `
     <div class="kpis"><div class="kpi" style="--k:var(--verde)"><div class="v">${totCap ? Math.round(totOc / totCap * 100) : 0}%</div><div class="l">Ocupação média</div></div>
       <div class="kpi" style="--k:var(--azul)"><div class="v">${livres}</div><div class="l">Vagas livres</div></div>
@@ -3832,7 +3838,7 @@ function numTurmas(){
     <div class="turmas-sel"><button data-nnv="" class="${!NUM_NIVEL ? 'on' : ''}">Todos os níveis</button>${niveisUsados.map(n => `<button data-nnv="${n}" class="${NUM_NIVEL === String(n) ? 'on' : ''}">${esc(nivelNome(n))}</button>`).join('')}</div>
     <div class="n11-card"><div class="n11-cab"><b>Semana das turmas</b><span class="cinza pequeno">toque numa turma para ver os alunos e as vagas</span></div>
       <div class="n11-semana">${dias.map(d => `<div class="n11-dia"><div class="n11-dia-t">${DIA3[d]}</div>${ts.filter(t => t.dia_semana === d).map(t => {
-        const p = t.aluno_ids.length / t.capacidade, nv = nivelPor(t.nivel_id), v = vagasT(t);
+        const p = t.aluno_ids.length / t.capacidade, nv = nivelPor(niveisTurma(t)[0]), v = vagasT(t);
         return `<button class="n11-turma" data-nturma="${t.id}" style="--nc:${nv ? nv.cor : '#666'}"><div class="n11-th"><b>${fmtHoraBig(t.hora)}</b><span class="n11-oc" style="color:${cor(p)}">${t.aluno_ids.length}/${t.capacidade}</span></div>
           <span class="n11-tn">${esc(t.nome || (nv ? nv.nome : 'Turma'))}</span><div class="n11-bar"><i style="width:${Math.min(100, p * 100)}%;background:${cor(p)}"></i></div>
           <span class="n11-vg" style="color:${v ? cor(p) : '#2bd576'}">${v ? `${v} vaga${v > 1 ? 's' : ''}` : 'LOTADA'}</span>${t.aluno_ids.length > t.capacidade ? '<span class="n11-vg" style="color:#fb923c">acima da capacidade</span>' : ''}</button>`; }).join('')}</div>`).join('')}</div>
@@ -3843,18 +3849,18 @@ function numTurmas(){
           `<button class="n11-enc" data-nvaga="${t.id}">${DIA3[t.dia_semana]} ${fmtHora(t.hora)} · <b>${vagasT(t)} vaga${vagasT(t) > 1 ? 's' : ''}</b></button>`).join('')}</div></div>`; }).join('')
         || '<p class="cinza pequeno">Todas as turmas estão lotadas.</p>'}</div>
     <div class="n11-card"><div class="n11-cab"><b>Ranking de ocupação</b></div>${[...ts].sort((a, b) => b.aluno_ids.length / b.capacidade - a.aluno_ids.length / a.capacidade).map(t => { const p = t.aluno_ids.length / t.capacidade;
-      return `<div class="n11-rank" data-nturma="${t.id}"><span>${DIA3[t.dia_semana]} ${fmtHoraBig(t.hora)} · ${esc(nivelNome(t.nivel_id) || t.nome || '')}</span><div class="n11-bar"><i style="width:${Math.min(100, p * 100)}%;background:${cor(p)}"></i></div><b>${Math.round(p * 100)}%</b></div>`; }).join('')}</div>`;
+      return `<div class="n11-rank" data-nturma="${t.id}"><span>${DIA3[t.dia_semana]} ${fmtHoraBig(t.hora)} · ${esc(nomeNiveisTurma(t) || t.nome || '')}</span><div class="n11-bar"><i style="width:${Math.min(100, p * 100)}%;background:${cor(p)}"></i></div><b>${Math.round(p * 100)}%</b></div>`; }).join('')}</div>`;
   box.querySelectorAll('[data-nnv]').forEach(b => b.onclick = () => { NUM_NIVEL = b.dataset.nnv; numTurmas(); });
   box.querySelectorAll('[data-nturma]').forEach(b => b.onclick = () => verTurma(NUM.turmas.find(t => t.id === +b.dataset.nturma)));
   box.querySelectorAll('[data-nvaga]').forEach(b => b.onclick = () => copiar(textoVaga(NUM.turmas.find(t => t.id === +b.dataset.nvaga))));
 }
 function textoVaga(t){
   const v = Math.max(0, t.capacidade - t.aluno_ids.length);
-  return `Oi! Abriu ${v > 1 ? v + ' vagas' : 'uma vaga'} na turma de ${nivelNome(t.nivel_id) || 'tênis'} ${SEM_L[t.dia_semana] === 'sábado' || SEM_L[t.dia_semana] === 'domingo' ? 'no' : 'na'} ${SEM_L[t.dia_semana]} às ${fmtHora(t.hora)}, no ${cfg('local_nome') || 'Clube Militar'} 🎾 Quer garantir a sua? Me responde aqui que eu já te encaixo!`;
+  return `Oi! Abriu ${v > 1 ? v + ' vagas' : 'uma vaga'} na turma ${niveisTurma(t).length ? 'de ' + nomeNiveisTurma(t) : 'de tênis (aberta para todos os níveis)'} ${SEM_L[t.dia_semana] === 'sábado' || SEM_L[t.dia_semana] === 'domingo' ? 'no' : 'na'} ${SEM_L[t.dia_semana]} às ${fmtHora(t.hora)}, no ${cfg('local_nome') || 'Clube Militar'} 🎾 Quer garantir a sua? Me responde aqui que eu já te encaixo!`;
 }
 function verTurma(t){
   const als = t.aluno_ids.map(id => NUM.alunos.find(a => a.id === id)).filter(Boolean), v = Math.max(0, t.capacidade - als.length), rs = riscos();
-  modal(`<h2>${DIA3[t.dia_semana].toUpperCase()} <span class="verde">${fmtHoraBig(t.hora)}</span></h2><p class="sub">${esc(t.nome || nivelNome(t.nivel_id) || 'Turma')} · ${als.length} de ${t.capacidade} alunos${v ? ` · <b class="verde">${v} vaga${v > 1 ? 's' : ''}</b>` : ' · lotada'}</p>
+  modal(`<h2>${DIA3[t.dia_semana].toUpperCase()} <span class="verde">${fmtHoraBig(t.hora)}</span></h2><p class="sub">${esc(t.nome || nomeNiveisTurma(t) || 'Turma')} · ${als.length} de ${t.capacidade} alunos${v ? ` · <b class="verde">${v} vaga${v > 1 ? 's' : ''}</b>` : ' · lotada'}</p>
     <div class="lista">${als.map(a => { const r = rs.find(x => x.a.id === a.id), ult = a.presencas.slice(0, 4).reverse();
       return `<div class="item"><div class="q"><b data-nficha="${a.id}" style="cursor:pointer">${esc(a.nome)}</b><span>${ult.length ? 'Últimas aulas: ' + ult.map(p => `<i class="n11-pf ${p.status === 'falta' ? 'f' : ''}">${p.status === 'falta' ? 'F' : 'P'}</i>`).join('') : 'Sem chamada registrada'}</span></div>
         ${r ? `<span class="selo ${r.motivos[0][1]}">${esc(r.motivos[0][0])}</span>` : '<span class="selo ok">Ok</span>'}</div>`; }).join('')
@@ -4159,7 +4165,23 @@ desenharApp = function(){
 };
 
 /* painel: carrega os locais junto com os dados */
-async function carregarLocaisAdm(){ try { const r = await v3('admin_locais_mapa'); LOCADM.alunos = (r && r.alunos) || {}; LOCADM.horarios = (r && r.horarios) || {}; } catch(e){} }
+async function carregarLocaisAdm(){ try { const r = await v3('admin_locais_mapa'); LOCADM.alunos = (r && r.alunos) || {}; LOCADM.horarios = (r && r.horarios) || {}; LOCADM.turmas_niveis = (r && r.turmas_niveis) || {}; } catch(e){} }
+
+/* v14: turmas com mais de um nível (nenhum = todos os níveis) */
+function niveisTurma(t){
+  if (!t) return [];
+  const id = t.id != null ? t.id : t.turma_id;
+  const a = (typeof S !== 'undefined' && S.dados && S.dados.locais && S.dados.locais.turmas_niveis) || {}, b = LOCADM.turmas_niveis || {};
+  const v = id != null ? (b[id] !== undefined ? b[id] : a[id]) : undefined;
+  if (Array.isArray(v)) return v;
+  return Array.isArray(t.nivel_ids) ? t.nivel_ids : (t.nivel_id ? [t.nivel_id] : []);
+}
+function nomeNiveisTurma(t){
+  const ns = niveisTurma(t).map(nivelNome).filter(Boolean);
+  if (!ns.length) return 'Todos os níveis';
+  return ns.length === 1 ? ns[0] : ns.slice(0, -1).join(', ') + ' e ' + ns[ns.length - 1];
+}
+(function(){ const st = document.createElement('style'); st.textContent = `.ft-niv-rodape{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}`; document.head.appendChild(st); })();
 const carregarPainelV13 = carregarPainel;
 carregarPainel = async function(){ await carregarLocaisAdm(); return carregarPainelV13.apply(this, arguments); };
 const recarregarSilenciosoV13 = recarregarSilencioso;

@@ -112,10 +112,12 @@ admin.post('/horario', rota(async (req, res) => {
   const b = req.body;
   if (!b.data || !b.hora) return res.status(400).json({ erro: 'Preencha dia e hora.' });
   if (!(Number(b.vagas) >= 0)) return res.status(400).json({ erro: 'Número de vagas inválido.' });
-  res.json(await rpc('admin_salvar_horario', {
+  const r = await rpc('admin_salvar_horario', {
     p_id: num(b.id), p_data: b.data, p_hora: b.hora, p_nivel_ids: ints(b.nivel_ids), p_vagas: Number(b.vagas),
     p_observacao: txt(b.observacao), p_abre_em: b.abre_em || null,
-  }));
+  });
+  if (r && r.id && b.local !== undefined) await rpc('admin_definir_local', { p_tipo: 'horario', p_id: r.id, p_local: txt(b.local) });
+  res.json(r);
 }));
 admin.post('/horario/:id/status', rota(async (req, res) =>
   res.json(await rpc('admin_status_horario', { p_id: num(req.params.id), p_status: txt(req.body.status) }))));
@@ -158,11 +160,13 @@ admin.post('/aluno', rota(async (req, res) => {
   if (!b.nome || String(b.nome).trim().length < 2) return res.status(400).json({ erro: 'Escreva o nome do aluno.' });
   if (b.whatsapp && String(b.whatsapp).replace(/\D/g, '').length < 10)
     return res.status(400).json({ erro: 'WhatsApp inválido: coloque DDD + número.' });
-  res.json(await rpc('admin_salvar_aluno', {
+  const r = await rpc('admin_salvar_aluno', {
     p_id: num(b.id), p_nome: String(b.nome), p_whatsapp: txt(b.whatsapp) || null, p_nivel_ids: ints(b.nivel_ids),
     p_turmas: Array.isArray(b.turmas) ? b.turmas.map(String).map(s => s.trim()).filter(Boolean) : [],
     p_observacao: txt(b.observacao), p_ativo: b.ativo !== false,
-  }));
+  });
+  if (r && r.id && b.local !== undefined) await rpc('admin_definir_local', { p_tipo: 'aluno', p_id: r.id, p_local: txt(b.local) });
+  res.json(r);
 }));
 admin.delete('/aluno/:id', rota(async (req, res) =>
   res.json(await rpc('admin_excluir_aluno', { p_id: num(req.params.id) }))));
@@ -186,7 +190,7 @@ const CONFIG_PERMITIDA = ['validade_dias', 'hora_abertura', 'local_nome', 'local
   'pix_tipo', 'pix_chave', 'pix_nome', 'pix_cidade', 'msg_cobranca', 'msg_lembrete_aula', 'indicacao_beneficio', 'habilidades', 'financeiro_inicio',
   'preco_aula', 'loja_taxas', 'loja_entrega', 'loja_categorias', 'loja_url',
   'plano_desconto', 'taxa_credito_1x', 'taxa_credito_3x', 'loja_destaque',
-  'plano_desconto_sem', 'taxa_credito_6x', 'multa_pct', 'multa_dias', 'reajuste'];
+  'plano_desconto_sem', 'taxa_credito_6x', 'multa_pct', 'multa_dias', 'reajuste', 'locais'];
 admin.post('/config', rota(async (req, res) => {
   const itens = Object.entries(req.body || {}).filter(([k]) => CONFIG_PERMITIDA.includes(k));
   for (const [k, v] of itens) await rpc('admin_salvar_config', { p_chave: k, p_valor: v });
@@ -263,6 +267,7 @@ const FUNCOES_ALUNO = {
   aluno_pagar_cartao: b => ({ p_mensalidade: num(b.mensalidade_id) }),
   aluno_area_v8: () => ({}),
   aluno_area_v10: () => ({}),
+  aluno_area_v13: () => ({}),
 };
 
 // ======================= LOJA (pública) =======================
@@ -284,7 +289,8 @@ const FUNCOES_ADMIN = ['admin_dados_v3', 'admin_salvar_aluno_extra', 'admin_salv
   'admin_dados_v4', 'admin_pedido_status', 'admin_salvar_produto', 'admin_excluir_produto', 'loja_produto', 'admin_importar_loja', 'admin_dados_v5',
   'admin_dados_v8', 'admin_salvar_desde', 'admin_dar_conquista', 'admin_excluir_conquista', 'admin_estoque_produto',
   'admin_mensalidade_situacao', 'admin_aplicar_reajuste',
-  'admin_numeros', 'admin_aluno_ficha', 'admin_aluno_saida', 'admin_aluno_voltou', 'admin_ex_aluno'];
+  'admin_numeros', 'admin_aluno_ficha', 'admin_aluno_saida', 'admin_aluno_voltou', 'admin_ex_aluno',
+  'admin_locais_mapa', 'admin_definir_local'];
 
 // importa os produtos da vitrine antiga (lê o JSON que fica dentro do index.html dela)
 admin.post('/importar-loja', rota(async (req, res) => {

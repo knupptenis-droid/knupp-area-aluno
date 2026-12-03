@@ -974,9 +974,11 @@ $('btn-sair').onclick = () => sair(false);
 
 async function carregarApp(silencioso){
   let r;
-  try { r = await apiAluno('aluno_area_v10'); } catch(e){ if (!silencioso && e.status !== 401) toast(e.message, true); return; }
+  try { r = await apiAluno('aluno_area_v13'); } catch(e0){
+    if (e0.status === 401){ return; }
+    try { r = await apiAluno('aluno_area_v10'); } catch(e){ if (!silencioso && e.status !== 401) toast(e.message, true); return; } }
   if (!r.ok){ sair(true); return; }
-  S.dados = r; if (typeof juntarCobranca === 'function') juntarCobranca();
+  S.dados = r; if (typeof juntarCobranca === 'function') juntarCobranca(); if (typeof marcarLocaisAluno === 'function') marcarLocaisAluno();
   if (!S.sel || !r.alunos.some(a => a.id === S.sel)) S.sel = +(pega('knupp_sel') || 0) && r.alunos.some(a => a.id === +pega('knupp_sel')) ? +pega('knupp_sel') : r.alunos[0].id;
   $('tela-login').classList.add('oculto'); $('tela-app').classList.remove('oculto'); $('btn-sair').classList.remove('oculto');
   desenharApp();
@@ -1008,7 +1010,7 @@ function proximasAulas(ex, a){
     }
   });
   (a.reservas || []).filter(r => r.status === 'confirmada' && (r.data > hoje || (r.data === hoje && r.hora.slice(0,5) > agora)))
-    .forEach(r => out.push({ data: r.data, hora: r.hora, tipo: 'reposicao', status: r.status }));
+    .forEach(r => out.push({ data: r.data, hora: r.hora, tipo: 'reposicao', status: r.status, local: typeof localDoHorario === 'function' ? localDoHorario(r.horario_id).nome : '' }));
   return out.sort((x, y) => (x.data + x.hora).localeCompare(y.data + y.hora));
 }
 function sequencia(ex){
@@ -1045,7 +1047,7 @@ function tabInicio(){
     <div class="prox">
       <p class="eyebrow">Próxima aula</p>
       ${prox ? `<div class="prox-dia">${nomeDia(prox.data)} · <span class="verde">${fmtHora(prox.hora)}</span></div>
-        <div class="cinza">${diaCompleto(prox.data)} · ${esc(c.local_nome || 'Clube Militar')}${prox.tipo === 'reposicao' ? ` · <span class="selo ${prox.status === 'confirmada' ? 'ok' : 'pend'}">Reposição${prox.status === 'pendente' ? ' (aguardando)' : ''}</span>` : ''}</div>`
+        <div class="cinza">${diaCompleto(prox.data)} · ${esc(prox.local || c.local_nome || 'Clube Militar')}${prox.tipo === 'reposicao' ? ` · <span class="selo ${prox.status === 'confirmada' ? 'ok' : 'pend'}">Reposição${prox.status === 'pendente' ? ' (aguardando)' : ''}</span>` : ''}</div>`
       : `<div class="prox-dia">—</div><div class="cinza">Nenhuma aula agendada. Fale com o professor.</div>`}
     </div>
     <div class="tiles">
@@ -1145,7 +1147,7 @@ function tabRepo(){
         : diaConfirmado.has(h.data) ? `<span class="selo cinza">Já confirmada no dia</span>`
         : `<button class="btn auto mini" data-pedir="${h.id}" ${a.creditos && emDia ? '' : 'disabled'}>Pedir vaga</button>`;
       vagas += `<div class="vaga ${h.lotado && !pedi ? 'lotada' : ''}" style="--c:${esc(corDe(h.nivel_ids))}"><div class="hora">${fmtHoraBig(h.hora)}</div>
-        <div class="info"><div class="niveis">${chipsNiveis(h.nivel_ids)}</div>${h.observacao ? `<p>${esc(h.observacao)}</p>` : ''}</div>${botao}</div>`;
+        <div class="info"><div class="niveis">${chipsNiveis(h.nivel_ids)}</div>${typeof seloLocal === 'function' ? seloLocal(localDoHorario(h.id)) : ''}${h.observacao ? `<p>${esc(h.observacao)}</p>` : ''}</div>${botao}</div>`;
     });
   }
   $('app-conteudo').innerHTML = `
@@ -1157,7 +1159,7 @@ function tabRepo(){
     ${!emDia ? `<div class="aviso erro" style="margin-top:14px"><b>Reposição bloqueada:</b> sua mensalidade está em atraso. <button class="btn mini" style="margin-top:10px" data-ir="fin">Regularizar</button></div>` : ''}
     ${a.reservas.length ? `<div class="secao"><h2 class="secao-t">MINHAS <span class="verde">REPOSIÇÕES</span></h2><div class="carta" style="padding:4px 18px">${a.reservas.map(r => {
       const [cl, tx] = STATUS_RES[r.status] || ['cinza', r.status];
-      return `<div class="minha"><div class="q"><b>${nomeDia(r.data)} · ${fmtHora(r.hora)}</b><span>${diaCompleto(r.data)}${r.observacao ? ' · ' + esc(r.observacao) : ''}</span>
+      return `<div class="minha"><div class="q"><b>${nomeDia(r.data)} · ${fmtHora(r.hora)}</b><span>${diaCompleto(r.data)}${typeof localDoHorario === 'function' ? ' · ' + esc(localDoHorario(r.horario_id).nome) : ''}${r.observacao ? ' · ' + esc(r.observacao) : ''}</span>
         <div style="margin-top:6px"><span class="selo ${cl}">${tx}</span></div></div>
         ${['pendente','confirmada'].includes(r.status) ? `<button class="btn perigo mini" data-cancelar="${r.id}" data-st="${r.status}">Cancelar</button>` : ''}</div>`; }).join('')}</div></div>` : ''}
     <div class="secao"><h2 class="secao-t">VAGAS <span class="verde">ABERTAS</span></h2><p class="secao-s">Horários liberados para o seu nível.</p>
@@ -1171,13 +1173,13 @@ function tabRepo(){
 async function pedir(horarioId, btn){
   const h = S.dados.horarios.find(x => x.id === horarioId), a = alunoSel();
   const ok = await confirmar({ titulo: 'PEDIR ESTA VAGA?', ok: 'Pedir vaga',
-    texto: `<b>${esc(a.nome)}</b> · ${nomeDia(h.data)} (${dataCurta(h.data)}) às <b>${fmtHora(h.hora)}</b>.<br><br>Pedir <b>não usa crédito</b>. Se o professor confirmar este horário, aí sim 1 crédito é usado e ele te avisa pelo WhatsApp.<br><br>Você pode pedir outros horários também: o professor escolhe um.` });
+    texto: `<b>${esc(a.nome)}</b> · ${nomeDia(h.data)} (${dataCurta(h.data)}) às <b>${fmtHora(h.hora)}</b>.${typeof localDoHorario === 'function' ? `<br>📍 Local: <b>${esc(localDoHorario(h.id).nome)}</b>${localDoHorario(h.id).endereco ? ' · ' + esc(localDoHorario(h.id).endereco) : ''}` : ''}<br><br>Pedir <b>não usa crédito</b>. Se o professor confirmar este horário, aí sim 1 crédito é usado e ele te avisa pelo WhatsApp.<br><br>Você pode pedir outros horários também: o professor escolhe um.` });
   if (!ok) return;
   ocupado(btn, true);
   try {
     const r = await apiAluno('aluno_reservar', { aluno_id: a.id, horario_id: horarioId });
     if (r.ok) modal(`<div style="text-align:center"><div class="selo-grande">✓</div><h2>PEDIDO <span class="verde">ENVIADO!</span></h2>
-      <p class="sub">Você pediu ${nomeDia(h.data).toLowerCase()} às ${fmtHora(h.hora)}.<br>O professor confirma pelo WhatsApp.<br><br>Consegue em outro horário também? <b>Peça mais um</b> — isso ajuda o professor a te encaixar.</p><button class="btn" data-fechar>Fechar</button></div>`);
+      <p class="sub">Você pediu ${nomeDia(h.data).toLowerCase()} às ${fmtHora(h.hora)}${typeof localDoHorario === 'function' ? ', no ' + esc(localDoHorario(h.id).nome) : ''}.<br>O professor confirma pelo WhatsApp.<br><br>Consegue em outro horário também? <b>Peça mais um</b> — isso ajuda o professor a te encaixar.</p><button class="btn" data-fechar>Fechar</button></div>`);
     else toast(MOTIVOS[r.motivo] || 'Não foi possível pedir essa vaga.', true);
   } catch(e){ toast(e.message, true); }
   await carregarApp(true);
@@ -1660,7 +1662,7 @@ function pendentes(){
   return out.sort((a,b) => (a.h.data+a.h.hora).localeCompare(b.h.data+b.h.hora) || a.r.criado_em.localeCompare(b.r.criado_em));
 }
 function variaveis(h, extra = {}){
-  return { dia: `${nomeDia(h.data).toLowerCase()} (${diaCompleto(h.data)})`, hora: fmtHora(h.hora), local: ADM.config.local_nome || 'Clube Militar', link: SITE, ...extra };
+  return { dia: `${nomeDia(h.data).toLowerCase()} (${diaCompleto(h.data)})`, hora: fmtHora(h.hora), local: (typeof localDoHorario === 'function' ? localDoHorario(h.id).nome : '') || ADM.config.local_nome || 'Clube Militar', link: SITE, ...extra };
 }
 function statusHorario(h){
   const agora = Date.now(), abre = new Date(h.abre_em), inicio = new Date(`${h.data}T${h.hora.slice(0,5)}:00-03:00`);
@@ -1753,7 +1755,7 @@ function cartaHorario(h){
   const futuro = new Date(`${h.data}T${h.hora.slice(0,5)}:00-03:00`) > Date.now();
   return `<div class="ph" style="border-left:3px solid ${esc(corDe(h.nivel_ids))}">
     <div class="ph-cab"><div class="hora">${fmtHoraBig(h.hora)}</div>
-      <div class="q"><b>${nomeDia(h.data)} · ${diaCompleto(h.data)}</b><div class="niveis" style="margin-top:5px">${chipsNiveis(h.nivel_ids)}</div>
+      <div class="q"><b>${nomeDia(h.data)} · ${diaCompleto(h.data)}</b><div class="niveis" style="margin-top:5px">${chipsNiveis(h.nivel_ids)}</div>${typeof seloLocal === 'function' ? seloLocal(localDoHorario(h.id), true) : ''}
         ${h.observacao ? `<span>${esc(h.observacao)}</span>` : ''}${h.motivo_cancelamento ? `<span> · ${esc(h.motivo_cancelamento)}</span>` : ''}</div>
       <div style="text-align:right"><div class="ocup">${h.ocupadas}/${h.vagas}</div>${ativos.some(r => r.status === 'pendente') ? `<div class="cinza pequeno">+${ativos.filter(r => r.status === 'pendente').length} ${ativos.filter(r => r.status === 'pendente').length === 1 ? 'pedido' : 'pedidos'}</div>` : ''}<span class="selo ${cl}">${esc(tx)}</span></div></div>
     ${ativos.length || outros.length ? `<div class="ph-res">${ativos.map(r => `<div class="item"><div class="q"><b>${esc(r.nome)}</b>
@@ -1774,7 +1776,7 @@ function cartaHorario(h){
 function ligarHorarios(raiz){
   const H = id => ADM.horarios.find(h => h.id === +id);
   raiz.querySelectorAll('[data-editar]').forEach(b => b.onclick = () => formHorario(H(b.dataset.editar)));
-  raiz.querySelectorAll('[data-duplicar]').forEach(b => b.onclick = () => { const h = H(b.dataset.duplicar); formHorario({ ...h, id: null, abre_em: null }); });
+  raiz.querySelectorAll('[data-duplicar]').forEach(b => b.onclick = () => { const h = H(b.dataset.duplicar); formHorario({ ...h, id: null, abre_em: null, local: typeof localDoHorario === 'function' ? localDoHorario(h.id).chave : '' }); });
   raiz.querySelectorAll('[data-abrir]').forEach(b => b.onclick = async () => { await post(`/horario/${b.dataset.abrir}/abrir-agora`); recarregar('Horário aberto para os alunos.'); });
   raiz.querySelectorAll('[data-status]').forEach(b => b.onclick = async () => { await post(`/horario/${b.dataset.status}/status`, { status: b.dataset.para }); recarregar(b.dataset.para === 'fechado' ? 'Horário fechado.' : 'Horário reaberto.'); });
   raiz.querySelectorAll('[data-excluir]').forEach(b => b.onclick = async () => {
@@ -1798,8 +1800,9 @@ function formHorario(h){
   h = h || { data: somaDias(hojeISO(), 1), hora: '', nivel_ids: [], vagas: 1, observacao: '' };
   const abre = h.abre_em ? new Date(h.abre_em) : null;
   const abreLocal = abre ? new Intl.DateTimeFormat('sv-SE',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(abre).replace(' ','T') : '';
-  modal(`<h2>${novo ? 'NOVO' : 'EDITAR'} <span class="verde">HORÁRIO</span></h2><p class="sub">Local: ${esc(ADM.config.local_nome || 'Clube Militar')}</p>
+  modal(`<h2>${novo ? 'NOVO' : 'EDITAR'} <span class="verde">HORÁRIO</span></h2>
     <div id="fh-msg"></div>
+    <div class="campo"><label>Local da aula</label>${typeof seletorLocal === 'function' ? seletorLocal('fh-local', h.local !== undefined ? h.local : (h.id ? localDoHorario(h.id).chave : '')) : ''}</div>
     <div class="linha2"><div class="campo"><label>Dia</label><input type="date" id="fh-data" value="${esc(h.data)}"></div>
     <div class="campo"><label>Hora</label><input type="time" id="fh-hora" value="${esc((h.hora||'').slice(0,5))}" step="900"></div></div>
     <div class="campo"><label>Níveis (pode marcar mais de um)</label>${seletorNiveis(h.nivel_ids)}
@@ -1818,6 +1821,7 @@ function formHorario(h){
       const q = m.querySelector('#fh-quando').value;
       const body = { id: novo ? null : h.id, data: m.querySelector('#fh-data').value, hora: m.querySelector('#fh-hora').value,
         nivel_ids: lerSeletor(m), vagas: m.querySelector('#fh-vagas').value, observacao: m.querySelector('#fh-obs').value, abre_em: null };
+      if (m.querySelector('#fh-local')) body.local = m.querySelector('#fh-local').value;
       if (!body.data || !body.hora){ m.querySelector('#fh-msg').innerHTML = '<div class="aviso erro">Preencha dia e hora.</div>'; return; }
       const dow = diaSemana(body.data);
       if (q === 'agora') body.abre_em = new Date().toISOString();
@@ -1898,7 +1902,7 @@ function abaAlunos(){
       return true;
     });
     $('lista-a').innerHTML = lista.length ? lista.map(a => `<div class="item clicavel" data-al="${a.id}">
-      <div class="q"><b>${esc(a.nome)}</b><span>${a.whatsapp ? fmtWpp(a.whatsapp) : '<span style="color:var(--amarelo)">sem WhatsApp</span>'}${a.turmas.length ? ' · ' + esc(a.turmas.join(', ')) : ''}</span></div>
+      <div class="q"><b>${esc(a.nome)}</b><span>${a.whatsapp ? fmtWpp(a.whatsapp) : '<span style="color:var(--amarelo)">sem WhatsApp</span>'}${a.turmas.length ? ' · ' + esc(a.turmas.join(', ')) : ''}${typeof localDoAluno === 'function' && localDoAluno(a.id).chave ? ' · 📍 ' + esc(localDoAluno(a.id).nome) : ''}</span></div>
       <div class="niveis">${a.nivel_ids.map(chipNivel).join('')}</div>
       <span class="selo ${a.creditos ? 'ok' : 'cinza'}">${a.creditos} crédito${a.creditos===1?'':'s'}</span></div>`).join('')
       : `<div class="vazio" style="border:0">Nenhum aluno encontrado.</div>`;
@@ -2374,6 +2378,7 @@ function formAluno(a){
     <div class="campo"><label>Vence todo dia</label><input id="fa-dia" type="number" min="1" max="28" value="${x.dia_vencimento || 10}"></div></div>
     ${ADM.turmas.length ? `<div class="campo"><label>Turmas fixas</label><div class="turmas-sel" id="fa-turmas">${ADM.turmas.map(t =>
       `<button type="button" data-tid="${t.id}" class="${turmaSel.has(t.id) ? 'on' : ''}">${esc(nomeTurma(t))}</button>`).join('')}</div></div>` : ''}
+    <div class="campo"><label>Local das aulas</label>${typeof seletorLocal === 'function' ? seletorLocal('fa-local', novo ? '' : localDoAluno(a.id).chave) : ''}</div>
     <div class="campo"><label>Observação</label><input id="fa-obs" value="${esc(a.observacao||'')}"></div>
     <label class="check-linha"><input type="checkbox" id="fa-ativo" ${a.ativo ? 'checked' : ''}> <span>Aluno ativo</span></label>
     ${novo ? '' : `
@@ -2403,6 +2408,7 @@ function formAluno(a){
     m.querySelector('#fa-salvar').onclick = async e => {
       const body = { id: novo ? null : a.id, nome: m.querySelector('#fa-nome').value, whatsapp: soNum(m.querySelector('#fa-wpp').value) || null,
         nivel_ids: lerSeletor(m), turmas: a.turmas || [], observacao: m.querySelector('#fa-obs').value, ativo: m.querySelector('#fa-ativo').checked };
+      if (m.querySelector('#fa-local')) body.local = m.querySelector('#fa-local').value;
       ocupado(e.target, true);
       try {
         const r = await post('/aluno', body);
@@ -4095,6 +4101,105 @@ desenharPainel = function(){
     return r;
   };
 })();
+
+/* =========================================================
+   v13: LOCAIS DAS AULAS (aluno e horário de reposição)
+   ========================================================= */
+(function(){
+  const st = document.createElement('style');
+  st.textContent = `.loc-selo{display:inline-flex;gap:6px;align-items:center;font-size:.78rem;font-weight:600;color:var(--texto);margin-top:7px;background:var(--carta2);border:1px solid var(--borda2);padding:4px 10px 4px 8px;border-radius:99px;line-height:1.2}
+.loc-selo svg{width:13px;height:13px;stroke:var(--verde);fill:none;stroke-width:2.2;flex:none}
+.loc-selo.outro{border-color:var(--verde-b);background:var(--verde-f);color:var(--branco)}
+.loc-lista{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.loc-linha{display:grid;grid-template-columns:1fr 1.3fr auto;gap:8px;align-items:center}
+@media(max-width:560px){.loc-linha{grid-template-columns:1fr auto}.loc-linha .loc-end{grid-column:1/2}}
+.loc-princ{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px dashed var(--borda2);border-radius:11px;font-size:.88rem;color:var(--texto)}
+.loc-princ b{color:var(--branco)}`;
+  document.head.appendChild(st);
+})();
+const LOCADM = { alunos: {}, horarios: {} };
+const PIN_LOC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+function cfgBase13(){ const c = INFO.config || {}; return c.__v13 ? (INFO._cfg13 || c) : c; }
+function locaisExtras(){ return (Array.isArray(cfgBase13().locais) ? cfgBase13().locais : []).filter(l => l && String(l.nome || '').trim()); }
+function localPrincipal(){ const c = cfgBase13(); return { chave: '', nome: c.local_nome || 'Clube Militar', endereco: c.local_endereco || '', principal: true }; }
+function temVariosLocais(){ return locaisExtras().length > 0; }
+function localInfo(nome){
+  const n = String(nome || '').trim(), p = localPrincipal();
+  if (!n || n.toLowerCase() === p.nome.toLowerCase()) return p;
+  const l = locaisExtras().find(x => String(x.nome).trim().toLowerCase() === n.toLowerCase());
+  return { chave: n, nome: l ? String(l.nome).trim() : n, endereco: l ? String(l.endereco || '') : '', principal: false };
+}
+function mapaLocais13(tipo){
+  const a = (LOCADM[tipo]) || {}, b = (typeof S !== 'undefined' && S.dados && S.dados.locais && S.dados.locais[tipo]) || {};
+  return { ...b, ...a };
+}
+function localDoHorario(id){ return localInfo(id == null ? '' : mapaLocais13('horarios')[id]); }
+function localDoAluno(id){ return localInfo(id == null ? '' : mapaLocais13('alunos')[id]); }
+function seloLocal(loc, sempre){
+  if (!loc || !temVariosLocais()) return '';
+  return `<div><span class="loc-selo ${loc.principal ? '' : 'outro'}">${PIN_LOC}${esc(loc.nome)}</span></div>`;
+}
+function seletorLocal(id, chave){
+  const p = localPrincipal(), ex = locaisExtras(), atual = String(chave || '');
+  const opts = [`<option value="" ${!atual ? 'selected' : ''}>${esc(p.nome)} (principal)</option>`]
+    .concat(ex.map(l => { const n = String(l.nome).trim(); return `<option value="${esc(n)}" ${atual.toLowerCase() === n.toLowerCase() ? 'selected' : ''}>${esc(n)}</option>`; }));
+  if (atual && !ex.some(l => String(l.nome).trim().toLowerCase() === atual.toLowerCase())) opts.push(`<option value="${esc(atual)}" selected>${esc(atual)}</option>`);
+  return `<select id="${id}">${opts.join('')}</select>${ex.length ? '' : '<div class="cinza pequeno" style="margin-top:6px">Para ter outras opções (ex.: condomínio), cadastre em Ajustes → Locais das aulas.</div>'}`;
+}
+function marcarLocaisAluno(){ if (S.dados && !S.dados.locais) S.dados.locais = { alunos: {}, horarios: {} }; }
+
+/* área do aluno: o "local das aulas" passa a ser o do aluno selecionado */
+const desenharAppV13 = desenharApp;
+desenharApp = function(){
+  try {
+    const base = cfgBase13(); INFO._cfg13 = base;
+    if (S.dados && S.sel){ const l = localDoAluno(S.sel); INFO.config = Object.assign({}, base, { local_nome: l.nome, local_endereco: l.endereco, __v13: true }); }
+  } catch(e){}
+  return desenharAppV13.apply(this, arguments);
+};
+
+/* painel: carrega os locais junto com os dados */
+async function carregarLocaisAdm(){ try { const r = await v3('admin_locais_mapa'); LOCADM.alunos = (r && r.alunos) || {}; LOCADM.horarios = (r && r.horarios) || {}; } catch(e){} }
+const carregarPainelV13 = carregarPainel;
+carregarPainel = async function(){ await carregarLocaisAdm(); return carregarPainelV13.apply(this, arguments); };
+const recarregarSilenciosoV13 = recarregarSilencioso;
+recarregarSilencioso = async function(){ await carregarLocaisAdm(); return recarregarSilenciosoV13.apply(this, arguments); };
+
+/* Ajustes → Locais das aulas */
+const abaAjustesV13 = abaAjustes;
+abaAjustes = function(){
+  abaAjustesV13();
+  const ref = $('aj-lnome'); const carta = ref && ref.closest('.carta'); if (!carta) return;
+  const box = document.createElement('div'); box.className = 'carta'; box.id = 'v13-locais';
+  let lista = locaisExtras().map(l => ({ nome: String(l.nome).trim(), endereco: String(l.endereco || '') }));
+  const desenhar = () => {
+    const p = localPrincipal();
+    box.innerHTML = `<p class="eyebrow">Locais das aulas</p>
+      <p class="cinza pequeno" style="margin-top:4px">Cadastre aqui os outros lugares onde você dá aula (condomínios, outros clubes). Depois é só escolher o local na ficha de cada aluno e em cada horário de reposição: o aluno vê onde é a aula dele e onde vai ser a reposição.</p>
+      <div class="loc-princ">${PIN_LOC.replace('<svg', '<svg style="width:16px;height:16px;stroke:var(--verde);fill:none;stroke-width:2.2;flex:none"')}<span><b>${esc(p.nome)}</b> · local principal${p.endereco ? ' · ' + esc(p.endereco) : ''}<br><span class="pequeno">Muda no campo "Local" abaixo.</span></span></div>
+      <div class="loc-lista">${lista.map((l, i) => `<div class="loc-linha">
+        <input data-ln="${i}" value="${esc(l.nome)}" placeholder="Nome (ex.: Condomínio Vila Real)">
+        <input class="loc-end" data-le="${i}" value="${esc(l.endereco)}" placeholder="Endereço (opcional)">
+        <button class="btn perigo mini" data-lrm="${i}" type="button">Remover</button></div>`).join('')}</div>
+      <div class="acoes" style="margin-top:0"><button class="btn sec auto mini" id="loc-add" type="button">+ Adicionar local</button>
+      <button class="btn auto mini" id="loc-salvar" type="button">Salvar locais</button></div>`;
+    box.querySelectorAll('[data-ln]').forEach(x => x.oninput = () => { lista[+x.dataset.ln].nome = x.value; });
+    box.querySelectorAll('[data-le]').forEach(x => x.oninput = () => { lista[+x.dataset.le].endereco = x.value; });
+    box.querySelectorAll('[data-lrm]').forEach(x => x.onclick = () => { lista.splice(+x.dataset.lrm, 1); desenhar(); });
+    box.querySelector('#loc-add').onclick = () => { lista.push({ nome: '', endereco: '' }); desenhar(); const ins = box.querySelectorAll('[data-ln]'); if (ins.length) ins[ins.length - 1].focus(); };
+    box.querySelector('#loc-salvar').onclick = async e => {
+      const limpa = lista.map(l => ({ nome: l.nome.trim(), endereco: l.endereco.trim() })).filter(l => l.nome);
+      const nomes = limpa.map(l => l.nome.toLowerCase());
+      if (nomes.some((n, i) => nomes.indexOf(n) !== i)) return toast('Tem dois locais com o mesmo nome.', true);
+      if (nomes.includes(localPrincipal().nome.toLowerCase())) return toast('Esse já é o local principal.', true);
+      ocupado(e.target, true);
+      try { await post('/config', { locais: limpa }); ADM.config.locais = limpa; INFO.config = ADM.config; lista = limpa.map(l => ({ ...l })); toast('Locais salvos.'); desenhar(); }
+      catch(err){ ocupado(e.target, false); toast(err.message, true); }
+    };
+  };
+  desenhar();
+  carta.insertAdjacentElement('beforebegin', box);
+};
 </script>
 </body>
 </html>

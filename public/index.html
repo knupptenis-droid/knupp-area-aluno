@@ -647,6 +647,7 @@ button.kpi{text-align:left;color:var(--branco);cursor:pointer;font:inherit}
   <a class="marca" href="/"><img src="/logo.png" alt="Matheus Knupp Tennis" class="logo-img"><small>ÁREA DO ALUNO</small></a>
   <div class="topo-acoes">
     <button class="chip-btn oculto" id="btn-instalar" type="button">Instalar app</button>
+    <button class="chip-btn oculto" id="btn-termo" type="button">Termo</button>
     <button class="chip-btn oculto" id="btn-sair" type="button">Sair</button>
   </div>
 </header>
@@ -792,7 +793,9 @@ function confirmar({titulo, texto, ok = 'Confirmar', perigo = false}){
 async function chamar(url, opts = {}){
   const r = await fetch(url, { ...opts, headers: { 'content-type': 'application/json', ...(opts.headers||{}) } });
   let j = {}; try { j = await r.json(); } catch(e) {}
-  if (!r.ok) { const err = new Error(j.erro || 'Falha na conexão. Tente de novo.'); err.status = r.status; throw err; }
+  if (!r.ok) { const err = new Error(j.erro || 'Falha na conexão. Tente de novo.'); err.status = r.status; err.termo = !!j.termo;
+    if (j.termo && typeof termoBloqueou === 'function') setTimeout(termoBloqueou, 0);
+    throw err; }
   return j;
 }
 function ocupado(btn, sim){ if(!btn) return; if (sim){ btn.dataset.txt = btn.innerHTML; btn.innerHTML = '<span class="girando"></span>'; btn.disabled = true; } else { btn.innerHTML = btn.dataset.txt || btn.innerHTML; btn.disabled = false; } }
@@ -967,6 +970,7 @@ function sair(expirou){
   if (!expirou && S.token) fetch('/api/v3/sair', { method:'POST', headers:{ 'x-token': S.token } }).catch(()=>{});
   S.token = null; S.dados = null; guarda('knupp_token', null);
   $('tela-app').classList.add('oculto'); $('tela-login').classList.remove('oculto'); $('btn-sair').classList.add('oculto');
+  if ($('btn-termo')) $('btn-termo').classList.add('oculto'); if (typeof fecharTermoGate === 'function') fecharTermoGate();
   mostrarPasso('wpp'); const w = pega('knupp_wpp'); if (w) $('in-wpp').value = mascaraWpp(w);
   if (expirou) $('login-msg').innerHTML = '<div class="aviso amarelo">Sua sessão expirou. Entre de novo.</div>';
 }
@@ -979,6 +983,7 @@ async function carregarApp(silencioso){
     try { r = await apiAluno('aluno_area_v10'); } catch(e){ if (!silencioso && e.status !== 401) toast(e.message, true); return; } }
   if (!r.ok){ sair(true); return; }
   S.dados = r; if (typeof juntarCobranca === 'function') juntarCobranca(); if (typeof marcarLocaisAluno === 'function') marcarLocaisAluno();
+  if (typeof carregarTermo === 'function') await carregarTermo();
   if (!S.sel || !r.alunos.some(a => a.id === S.sel)) S.sel = +(pega('knupp_sel') || 0) && r.alunos.some(a => a.id === +pega('knupp_sel')) ? +pega('knupp_sel') : r.alunos[0].id;
   $('tela-login').classList.add('oculto'); $('tela-app').classList.remove('oculto'); $('btn-sair').classList.remove('oculto');
   desenharApp();
@@ -1885,10 +1890,11 @@ function abaAlunos(){
   const semWpp = ADM.alunos.filter(a => !a.whatsapp).length;
   m.innerHTML = `<div class="p-titulo"><h2>ALUNOS <span class="cinza" style="font-size:1.2rem">(${ADM.alunos.length})</span></h2>
       <div style="display:flex;gap:8px"><button class="btn sec auto mini" id="importar">Importar lista</button><button class="btn auto mini" id="novo-a">+ Aluno</button></div></div>
+    ${typeof cartaoTermoAdm === 'function' ? cartaoTermoAdm() : ''}
     ${semWpp ? `<div class="aviso amarelo"><b>${semWpp} aluno(s) sem WhatsApp.</b> Eles não conseguem entrar no site até você cadastrar o número. Use o filtro "Sem WhatsApp".</div>` : ''}
     <div class="busca"><input id="fa-q" placeholder="Buscar por nome ou número…" value="${esc(FILTRO.q)}">
       <select id="fa-nivel"><option value="">Todos os níveis</option>${ADM.niveis.map(n => `<option value="${n.id}" ${+FILTRO.nivel===n.id?'selected':''}>${esc(n.nome)}</option>`).join('')}</select>
-      <select id="fa-so"><option value="">Todos</option><option value="sem" ${FILTRO.so==='sem'?'selected':''}>Sem WhatsApp</option><option value="cred" ${FILTRO.so==='cred'?'selected':''}>Com crédito</option><option value="inativos" ${FILTRO.so==='inativos'?'selected':''}>Inativos</option></select></div>
+      <select id="fa-so"><option value="">Todos</option>${typeof TERMOS !== 'undefined' && TERMOS ? `<option value="termo" ${FILTRO.so==='termo'?'selected':''}>Termo pendente</option>` : ''}<option value="sem" ${FILTRO.so==='sem'?'selected':''}>Sem WhatsApp</option><option value="cred" ${FILTRO.so==='cred'?'selected':''}>Com crédito</option><option value="inativos" ${FILTRO.so==='inativos'?'selected':''}>Inativos</option></select></div>
     <div class="lista" id="lista-a"></div>`;
   const desenhar = () => {
     const q = FILTRO.q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -1898,19 +1904,21 @@ function abaAlunos(){
       if (FILTRO.nivel && !a.nivel_ids.includes(+FILTRO.nivel)) return false;
       if (FILTRO.so === 'sem' && a.whatsapp) return false;
       if (FILTRO.so === 'cred' && !a.creditos) return false;
+      if (FILTRO.so === 'termo' && typeof TERMOS !== 'undefined' && TERMOS && TERMOS.aceites[a.id]) return false;
       if (FILTRO.so === 'inativos' ? a.ativo : !a.ativo) return false;
       return true;
     });
     $('lista-a').innerHTML = lista.length ? lista.map(a => `<div class="item clicavel" data-al="${a.id}">
       <div class="q"><b>${esc(a.nome)}</b><span>${a.whatsapp ? fmtWpp(a.whatsapp) : '<span style="color:var(--amarelo)">sem WhatsApp</span>'}${a.turmas.length ? ' · ' + esc(a.turmas.join(', ')) : ''}${typeof localDoAluno === 'function' && localDoAluno(a.id).chave ? ' · 📍 ' + esc(localDoAluno(a.id).nome) : ''}</span></div>
       <div class="niveis">${a.nivel_ids.map(chipNivel).join('')}</div>
-      <span class="selo ${a.creditos ? 'ok' : 'cinza'}">${a.creditos} crédito${a.creditos===1?'':'s'}</span></div>`).join('')
+      ${typeof seloTermoAdm === 'function' ? seloTermoAdm(a) : ''}<span class="selo ${a.creditos ? 'ok' : 'cinza'}">${a.creditos} crédito${a.creditos===1?'':'s'}</span></div>`).join('')
       : `<div class="vazio" style="border:0">Nenhum aluno encontrado.</div>`;
     $('lista-a').querySelectorAll('[data-al]').forEach(el => el.onclick = () => formAluno(ADM.alunos.find(a => a.id === +el.dataset.al)));
   };
   $('fa-q').oninput = e => { FILTRO.q = e.target.value; desenhar(); };
   $('fa-nivel').onchange = e => { FILTRO.nivel = e.target.value; desenhar(); };
   $('fa-so').onchange = e => { FILTRO.so = e.target.value; desenhar(); };
+  const vp = $('termo-ver-pend'); if (vp) vp.onclick = () => { FILTRO.so = 'termo'; $('fa-so').value = 'termo'; desenhar(); };
   $('novo-a').onclick = () => formAluno();
   $('importar').onclick = importarAlunos;
   desenhar();
@@ -4165,7 +4173,8 @@ desenharApp = function(){
 };
 
 /* painel: carrega os locais junto com os dados */
-async function carregarLocaisAdm(){ try { const r = await v3('admin_locais_mapa'); LOCADM.alunos = (r && r.alunos) || {}; LOCADM.horarios = (r && r.horarios) || {}; LOCADM.turmas_niveis = (r && r.turmas_niveis) || {}; } catch(e){} }
+async function carregarLocaisAdm(){ try { TERMOS = await post('/termos', {}); } catch(e){ TERMOS = null; }
+  try { const r = await v3('admin_locais_mapa'); LOCADM.alunos = (r && r.alunos) || {}; LOCADM.horarios = (r && r.horarios) || {}; LOCADM.turmas_niveis = (r && r.turmas_niveis) || {}; } catch(e){} }
 
 /* v14: turmas com mais de um nível (nenhum = todos os níveis) */
 function niveisTurma(t){
@@ -4222,6 +4231,180 @@ abaAjustes = function(){
   desenhar();
   carta.insertAdjacentElement('beforebegin', box);
 };
+
+/* =========================================================
+   v15: TERMO DE ADESÃO 2027 (aceite obrigatório)
+   ========================================================= */
+const TERMO_RESUMO = 'Mensalidade com vencimento todo dia 10, paga aqui pela Área do Aluno. Em aberto a partir do dia 11, reposição e agenda ficam bloqueadas; a partir do dia 17, multa de 2%. Cancelamento do plano mensal com 30 dias de aviso. Planos trimestral e semestral não podem ser cancelados ou congelados. Faltas do aluno não têm reposição.';
+const TERMO_TEXTO = `TERMO DE ADESÃO · AULAS DE TÊNIS 2027 · MATHEUS KNUPP TENNIS
+
+1. PAGAMENTO E VENCIMENTO
+1.1 A mensalidade vence todo dia 10 e é paga pela Área do Aluno (alunosknupptenis.com.br), via PIX. No cartão (maquininha), há acréscimo da taxa.
+1.2 A mensalidade garante a vaga fixa do aluno na turma. O valor é mensal, e não por aula.
+1.3 A partir do dia 11, com a mensalidade em aberto, a reposição e a agenda na Área do Aluno ficam bloqueadas até o pagamento.
+1.4 A partir do dia 17 (7 dias após o vencimento), é aplicada multa de 2% sobre o valor da mensalidade.
+1.5 Os valores são reajustados todo mês de janeiro pelo IPCA, com aviso prévio aos alunos.
+1.6 A mensalidade é cobrada integralmente nos meses com feriados, recessos ou férias, que são avisados com antecedência.
+
+2. PLANOS TRIMESTRAL E SEMESTRAL
+2.1 Trimestral: 10% de desconto no PIX à vista, ou em até 3x no cartão. Semestral: 12% de desconto no PIX à vista, ou em até 6x no cartão, com camisa Knupp Tênis de presente.
+2.2 O plano cobre os meses contratados, a partir do vencimento seguinte ao pagamento.
+2.3 Os planos não podem ser cancelados, reembolsados ou congelados, inclusive em caso de lesão.
+
+3. CANCELAMENTO DA MENSALIDADE
+3.1 Para cancelar o plano mensal, o aluno deve avisar com 30 dias de antecedência do próximo vencimento.
+3.2 Sem esse aviso, será cobrado 50% da mensalidade do mês que está se iniciando.
+Exemplo: para não pagar a mensalidade de 10/05, o aviso deve ser feito até 10/04. Se o aviso for feito em 25/04, o aluno paga 50% da mensalidade de 10/05.
+
+4. FALTAS E REPOSIÇÕES
+4.1 Faltas devem ser avisadas com 24h de antecedência, para a organização das turmas.
+4.2 Faltas do aluno não têm reposição nem desconto, com ou sem aviso. O horário continua reservado ao aluno.
+4.3 Aulas canceladas por chuva ou pelo professor têm reposição de acordo com as vagas disponíveis nas turmas, marcada pela Área do Aluno e válida dentro do mesmo mês.
+4.4 Só pode marcar reposição quem está com a mensalidade em dia.
+4.5 Em caso de atraso do aluno, a aula termina no horário normal, para não prejudicar a turma seguinte.
+
+5. TURMAS
+5.1 As turmas são organizadas por nível, com no máximo 4 alunos. Mudanças de turma ou de nível são combinadas entre aluno e professor.
+5.2 Se a turma ficar temporariamente com menos alunos, o valor da mensalidade não muda.
+
+6. SAÚDE E SEGURANÇA
+O aluno (ou o responsável) declara estar apto à prática de atividade física e se compromete a informar ao professor qualquer condição de saúde, lesão ou restrição que possa interferir nas aulas.
+
+7. DADOS PESSOAIS
+Os dados informados são usados apenas para a organização das aulas, pagamentos e comunicação com o aluno, e não são compartilhados com terceiros.
+
+8. MENORES DE IDADE
+Para alunos menores de 18 anos, o aceite é feito pelo responsável legal, que também responde pelos pagamentos.
+
+ACEITE
+Ao marcar "Li e aceito", declaro que li e concordo com este termo, que vale durante todo o período em que eu (ou o menor sob minha responsabilidade) estiver matriculado nas aulas da Matheus Knupp Tennis.`;
+
+(function(){
+  const st = document.createElement('style');
+  st.textContent = `
+body.termo-on{overflow:hidden}
+body.termo-on .topo{z-index:960}
+.termo-fundo{position:fixed;inset:0;z-index:950;background:rgba(6,6,6,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;padding:84px 16px 20px;overflow-y:auto}
+.termo-card{width:100%;max-width:440px;background:var(--carta);border:1px solid var(--borda2);border-radius:20px;padding:24px 22px 22px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(43,213,118,.06);position:relative;overflow:hidden;margin:auto 0}
+.termo-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--verde),rgba(43,213,118,.15))}
+.termo-ic{width:40px;height:40px;border-radius:12px;background:var(--verde-f);border:1px solid var(--verde-b);display:grid;place-items:center;margin-bottom:14px}
+.termo-ic svg{width:20px;height:20px;stroke:var(--verde);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.termo-card h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:2rem;line-height:1;letter-spacing:.02em;margin:0 0 10px;color:var(--branco)}
+.termo-resumo{font-size:13px;line-height:1.6;color:var(--cinza);margin:0}
+.termo-ver{background:none;border:0;padding:0;margin:12px 0 0;color:var(--verde);font:600 13px 'DM Sans',sans-serif;cursor:pointer}
+.termo-sanfona{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.termo-sanfona.aberta{grid-template-rows:1fr}
+.termo-sanfona>div{overflow:hidden}
+.termo-texto{font-size:12.5px;line-height:1.65;color:var(--cinza);margin-top:12px;padding:14px 14px 4px;border:1px solid var(--borda);border-radius:12px;background:var(--carta2);max-height:42vh;overflow-y:auto}
+.termo-texto p{margin:0 0 9px}
+.termo-texto b{color:var(--texto);font-weight:700;display:block;margin-top:12px;letter-spacing:.02em}
+.termo-texto b.t0{margin-top:0;color:var(--branco)}
+.termo-aceite{display:flex;gap:12px;align-items:center;margin:18px 0 14px;padding:13px 14px;border:1px solid var(--borda2);border-radius:12px;cursor:pointer;
+  font-size:15px;font-weight:600;color:var(--branco);transition:border-color .2s,background .2s;user-select:none;text-transform:none;letter-spacing:0;line-height:1.35}
+body.termo-on #btn-termo{display:none}
+.termo-aceite.on{border-color:var(--verde-b);background:var(--verde-f)}
+.termo-aceite input{position:absolute;opacity:0;pointer-events:none}
+.termo-box{width:22px;height:22px;border-radius:7px;border:2px solid var(--cinza2);flex:none;display:grid;place-items:center;transition:all .15s}
+.termo-aceite.on .termo-box{background:var(--verde);border-color:var(--verde)}
+.termo-box svg{width:14px;height:14px;stroke:#0A0A0A;stroke-width:3;fill:none;opacity:0;transition:opacity .15s}
+.termo-aceite.on .termo-box svg{opacity:1}
+.termo-card .btn[disabled]{opacity:.35;cursor:not-allowed;filter:grayscale(.4)}
+.termo-quando{font-size:13px;color:var(--verde);margin:4px 0 12px;font-weight:600}
+.termo-modal .termo-texto{max-height:none;margin-top:0}
+.selo.termo-pend{background:rgba(251,146,60,.12);color:#FB923C}
+.termo-adm{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--borda);border-radius:var(--raio);background:var(--carta);margin-bottom:16px}
+.termo-adm .num{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;line-height:1;color:var(--branco)}
+.termo-adm .num small{font-size:1.2rem;color:var(--cinza)}
+.termo-adm .info{flex:1;min-width:180px}
+.termo-adm .info p{margin:0 0 7px;font-size:.85rem;color:var(--texto)}
+.termo-adm .barra{height:7px;border-radius:9px;background:var(--carta3);overflow:hidden}
+.termo-adm .barra i{display:block;height:100%;background:var(--verde);border-radius:9px}
+.termo-link{display:block;text-align:center;margin:22px auto 4px;background:none;border:0;color:var(--cinza);font:500 13px 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}`;
+  document.head.appendChild(st);
+})();
+const ICO_TERMO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13l2 2 4-4"/></svg>';
+let TERMOS = null;
+function termoHTML(){
+  return TERMO_TEXTO.split('\n').filter(l => l.trim()).map((l, i) => {
+    if (i === 0) return `<b class="t0">${esc(l)}</b>`;
+    if (/^(\d+\.\s|ACEITE$)/.test(l.trim())) return `<b>${esc(l)}</b>`;
+    return `<p>${esc(l)}</p>`;
+  }).join('');
+}
+function termoDataHora(iso){
+  if (!iso) return '';
+  const d = new Date(iso), f = o => new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, ...o }).format(d);
+  return `${f({ day: '2-digit', month: '2-digit', year: 'numeric' })} às ${f({ hour: '2-digit', minute: '2-digit', hour12: false })}`;
+}
+async function carregarTermo(){
+  try { S.termo = await apiAluno('aluno_termo_status'); } catch(e){ if (!e.termo) S.termo = S.termo || null; }
+  const b = $('btn-termo'); if (b) b.classList.toggle('oculto', !S.termo);
+}
+function fecharTermoGate(){ const g = $('termo-gate'); if (g) g.remove(); document.body.classList.remove('termo-on'); }
+function termoBloqueou(){ S.termo = { ...(S.termo || {}), pendente: true }; mostrarTermoGate(); }
+function mostrarTermoGate(){
+  if ($('termo-gate')) return;
+  document.querySelectorAll('.fundo-modal').forEach(f => f.remove());
+  const g = document.createElement('div'); g.className = 'termo-fundo'; g.id = 'termo-gate';
+  g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'termo-tit');
+  g.innerHTML = `<div class="termo-card">
+    <div class="termo-ic">${ICO_TERMO}</div>
+    <h2 id="termo-tit">Termo de Adesão <span class="verde">2027</span></h2>
+    <p class="termo-resumo">${esc(TERMO_RESUMO)}</p>
+    <button class="termo-ver" id="termo-ver" type="button" aria-expanded="false" aria-controls="termo-sanfona">Ver termo completo ▾</button>
+    <div class="termo-sanfona" id="termo-sanfona"><div><div class="termo-texto" tabindex="0">${termoHTML()}</div></div></div>
+    <label class="termo-aceite" id="termo-aceite"><input type="checkbox" id="termo-check"><span class="termo-box"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>Li e aceito o Termo de Adesão 2027</span></label>
+    <button class="btn" id="termo-ok" type="button" disabled>Continuar</button>
+  </div>`;
+  document.body.appendChild(g); document.body.classList.add('termo-on');
+  const ver = g.querySelector('#termo-ver'), sf = g.querySelector('#termo-sanfona');
+  ver.onclick = () => { const ab = !sf.classList.contains('aberta'); sf.classList.toggle('aberta', ab); ver.textContent = ab ? 'Fechar ▴' : 'Ver termo completo ▾'; ver.setAttribute('aria-expanded', ab); };
+  const ck = g.querySelector('#termo-check'), ok = g.querySelector('#termo-ok'), lab = g.querySelector('#termo-aceite');
+  ck.onchange = () => { ok.disabled = !ck.checked; lab.classList.toggle('on', ck.checked); };
+  ok.onclick = async () => {
+    if (!ck.checked) return;
+    ocupado(ok, true);
+    try {
+      await apiAluno('aluno_termo_aceitar');
+      await carregarTermo();
+      if (S.termo && S.termo.pendente){ ocupado(ok, false); return toast('Não foi possível registrar o aceite. Tente de novo.', true); }
+      fecharTermoGate(); toast('Termo aceito. Bem-vindo!'); desenharApp();
+    } catch(e){ ocupado(ok, false); toast(e.message, true); }
+  };
+}
+function verTermo(){
+  const quando = S.termo && S.termo.aceito_em && !S.termo.pendente ? termoDataHora(S.termo.aceito_em) : '';
+  modal(`<div class="termo-modal"><h2>TERMO DE <span class="verde">ADESÃO</span></h2>
+    ${quando ? `<p class="termo-quando">✓ Você aceitou em ${quando}</p>` : '<p class="termo-quando" style="color:#FB923C">Aceite pendente</p>'}
+    <div class="termo-texto">${termoHTML()}</div>
+    <button class="btn sec" data-fechar style="margin-top:14px">Fechar</button></div>`);
+}
+if ($('btn-termo')) $('btn-termo').onclick = () => verTermo();
+const desenharAppV15 = desenharApp;
+desenharApp = function(){
+  const r = desenharAppV15.apply(this, arguments);
+  if (S.termo && S.termo.pendente) mostrarTermoGate(); else fecharTermoGate();
+  if (S.aba === 'fin' && S.termo && !$('termo-link-fin')){
+    const alvo = document.querySelector('#tela-app main, #app-conteudo, #tela-app');
+    if (alvo){ const b = document.createElement('button'); b.className = 'termo-link'; b.id = 'termo-link-fin'; b.type = 'button'; b.textContent = 'Termo de adesão'; b.onclick = verTermo; alvo.appendChild(b); }
+  }
+  return r;
+};
+/* painel */
+function seloTermoAdm(a){
+  if (!TERMOS || !a.ativo) return '';
+  const q = TERMOS.aceites[a.id];
+  return q ? `<span class="selo ok" title="${esc(termoDataHora(q))}">Termo aceito em ${esc(termoDataHora(q).slice(0, 5))}</span>` : '<span class="selo termo-pend">Termo pendente</span>';
+}
+function cartaoTermoAdm(){
+  if (!TERMOS) return '';
+  const tot = TERMOS.ativos || 0, ac = TERMOS.aceitos || 0, p = tot ? Math.round(ac / tot * 100) : 0;
+  return `<div class="termo-adm"><div class="num">${ac}<small> / ${tot}</small></div>
+    <div class="info"><p><b style="color:var(--branco)">Termo de Adesão ${esc(String(TERMOS.versao || '').slice(0, 4))}</b> · ${ac} de ${tot} alunos ativos já aceitaram (${p}%)</p><div class="barra"><i style="width:${p}%"></i></div></div>
+    ${tot - ac > 0 ? `<button class="btn sec auto mini" id="termo-ver-pend" type="button">Ver ${tot - ac} pendente${tot - ac > 1 ? 's' : ''}</button>` : ''}</div>`;
+}
 </script>
 </body>
 </html>

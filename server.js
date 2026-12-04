@@ -83,8 +83,12 @@ const ints = v => (Array.isArray(v) ? v.map(Number).filter(Number.isFinite) : []
 const txt = v => (v === null || v === undefined ? null : String(v));
 
 // ======================= ALUNO =======================
+// Termo de Adesão: trocou o texto, troque a versão (todos aceitam de novo)
+const TERMO_VERSAO = '2027-01';
+
 app.get('/api/info', rota(async (req, res) => {
-  res.json(await rpc('publico_info'));
+  const info = await rpc('publico_info');
+  res.json(info && typeof info === 'object' ? { ...info, termo_versao: TERMO_VERSAO } : info);
 }));
 
 app.post('/api/aluno/entrar', limitar(LIMITE), rota(async (req, res) => {
@@ -268,7 +272,12 @@ const FUNCOES_ALUNO = {
   aluno_area_v8: () => ({}),
   aluno_area_v10: () => ({}),
   aluno_area_v13: () => ({}),
+  aluno_termo_status: () => ({ p_versao: TERMO_VERSAO }),
+  aluno_termo_aceitar: (b, req) => ({ p_versao: TERMO_VERSAO, p_user_agent: String(req.get('user-agent') || '').slice(0, 400) }),
 };
+// o que funciona antes do aceite do termo (o resto pede o aceite primeiro)
+const LIVRES_SEM_TERMO = new Set(['aluno_termo_status', 'aluno_termo_aceitar', 'aluno_area', 'aluno_area_v4', 'aluno_area_v5',
+  'aluno_area_v8', 'aluno_area_v10', 'aluno_area_v13']);
 
 // ======================= LOJA (pública) =======================
 app.get('/api/loja', rota(async (req, res) => res.json(await rpc('loja_listar'))));
@@ -277,7 +286,11 @@ app.post('/api/v3/aluno/:fn', limitar(LIMITE), rota(async (req, res) => {
   const montar = FUNCOES_ALUNO[req.params.fn];
   if (!montar) return res.status(404).json({ erro: 'Ação inválida.' });
   const wpp = await sessao(req, res); if (!wpp) return;
-  res.json(await rpc(req.params.fn, { p_whatsapp: wpp, ...montar(req.body || {}) }));
+  if (!LIVRES_SEM_TERMO.has(req.params.fn)) {
+    const t = await rpc('aluno_termo_status', { p_whatsapp: wpp, p_versao: TERMO_VERSAO });
+    if (t && t.pendente) return res.status(403).json({ erro: 'Aceite o Termo de Adesão para continuar.', termo: true });
+  }
+  res.json(await rpc(req.params.fn, { p_whatsapp: wpp, ...montar(req.body || {}, req) }));
 }));
 
 // funções novas do painel (repassa os parâmetros como vieram, com prefixo p_)
@@ -304,6 +317,7 @@ admin.post('/importar-loja', rota(async (req, res) => {
   let store; try { store = JSON.parse(m[1]); } catch (e) { return res.status(422).json({ erro: 'Os dados da loja estão num formato inesperado.' }); }
   res.json(await rpc('admin_importar_loja', { p_store: store }));
 }));
+admin.post('/termos', rota(async (req, res) => res.json(await rpc('admin_termos', { p_versao: TERMO_VERSAO }))));
 admin.post('/v3/:fn', rota(async (req, res) => {
   if (!FUNCOES_ADMIN.includes(req.params.fn)) return res.status(404).json({ erro: 'Ação inválida.' });
   const args = {};

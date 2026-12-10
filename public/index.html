@@ -1533,13 +1533,13 @@ function bannerPlano(){
     const termina = pl.ativo_ate.slice(0,7) === mesAtual;
     return termina
       ? `<div class="banner-plano"><div class="bp-tag">⏰ SEU PLANO TERMINA ESTE MÊS</div><div class="bp-tit">RENOVE COM <span class="verde">DESCONTO</span></div>
-         <div class="bp-sub">Mais 3 meses por <b>${dinheiro(pr.pix)}</b> no PIX ou <b>3x de ${dinheiro(pr.parcela3)}</b> sem juros.</div><button class="btn" data-plano>Renovar plano</button></div>`
+         <div class="bp-sub">Mais 3 meses por <b>${dinheiro(pr.pix)}</b> no PIX ou <b>3x de ${dinheiro(pr.parcela3)}</b> no cartão.</div><button class="btn" data-plano>Renovar plano</button></div>`
       : `<div class="plano-ativo com-ico">${ICO('check')}<span><b>Plano trimestral ativo</b> até ${esc(nomeMes(pl.ativo_ate))}</span></div>`;
   }
   if (pl.pendente) return `<div class="plano-ativo com-ico" style="border-color:rgba(250,204,21,.4)">${ICO('relogio')}<span><b>Plano trimestral aguardando pagamento</b> · veja em Financeiro → Meus pedidos</span></div>`;
   return `<div class="banner-plano"><div class="bp-tag">PLANO TRIMESTRAL</div>
     <div class="bp-tit">ECONOMIZE <span class="verde">${dinheiro(pr.economia_pix)}</span></div>
-    <div class="bp-sub">Pague 3 meses de uma vez: <b>${dinheiro(pr.pix)}</b> no PIX<br>ou <b>3x de ${dinheiro(pr.parcela3)} sem juros</b> no cartão</div>
+    <div class="bp-sub">Pague 3 meses de uma vez: <b>${dinheiro(pr.pix)}</b> no PIX<br>ou <b>3x de ${dinheiro(pr.parcela3)}</b> no cartão</div>
     <button class="btn" data-plano>Quero o plano trimestral</button></div>`;
 }
 function ligarPlano(){ document.querySelectorAll('[data-plano]').forEach(b => b.onclick = modalPlano); }
@@ -1548,7 +1548,7 @@ function modalPlano(){
   let forma = 'pix';
   const opc = [
     ['pix', 'MELHOR PREÇO', 'PIX à vista', dinheiro(pr.pix), `Você economiza ${dinheiro(pr.economia_pix)}`],
-    ['cartao3', 'SEM JUROS', 'Cartão em 3x', `3x de ${dinheiro(pr.parcela3)}`, `Total ${dinheiro(pr.cartao3)} · você economiza ${dinheiro(pr.economia_cartao3)}`],
+    ['cartao3', 'NO CARTÃO', '3x no cartão', `3x de ${dinheiro(pr.parcela3)}`, `Total ${dinheiro(pr.cartao3)} · você economiza ${dinheiro(pr.economia_cartao3)}`],
     ['cartao1', '', 'Cartão à vista', dinheiro(pr.cartao1), `Você economiza ${dinheiro(pr.cheio - pr.cartao1)}`],
   ];
   modal(`<h2>PLANO <span class="verde">TRIMESTRAL</span></h2>
@@ -1596,7 +1596,7 @@ tabFin = function(){
     const valorCartao = Math.ceil(valorCobrar(atual) / (1 - Number(cfg('taxa_credito_1x') || 3.15) / 100));
     jp.insertAdjacentHTML('afterend', `<button class="btn sec" id="pagar-cartao" style="margin-top:10px">${ICO('cartao')} Pagar no cartão na aula (${dinheiro(valorCartao)})</button>`);
     $('pagar-cartao').onclick = async () => {
-      if (!await confirmar({ titulo: 'PAGAR NO CARTÃO?', ok: 'Combinado', texto: `Você paga <b>${dinheiro(valorCartao)}</b> na maquininha, na sua próxima aula (inclui a taxa do cartão).<br><br>Dica: no <b>plano trimestral</b> você parcela 3 meses em 3x sem juros e ainda tem desconto.` })) return;
+      if (!await confirmar({ titulo: 'PAGAR NO CARTÃO?', ok: 'Combinado', texto: `Você paga <b>${dinheiro(valorCartao)}</b> na maquininha, na sua próxima aula (inclui a taxa do cartão).<br><br>Dica: no <b>plano trimestral</b> você parcela 3 meses em 3x no cartão e ainda economiza.` })) return;
       try { const r = await apiAluno('aluno_pagar_cartao', { mensalidade_id: atual.id }); toast(r.ok ? 'Combinado! Leve o cartão na próxima aula.' : 'Não foi possível.', !r.ok); } catch(e){ toast(e.message, true); }
       carregarApp(true);
     };
@@ -2301,8 +2301,11 @@ async function abaFinanceiro(){
   let f; try { f = await v3('admin_financeiro', { mes: MES_FIN }); } catch(e){ return; }
   const hoje = hojeISO(), itens = f.itens;
   const atras = i => i.atrasada !== undefined ? i.atrasada : (i.status === 'pendente' && i.vencimento < hoje);
-  const soma = arr => arr.reduce((s, i) => s + Number(i.valor), 0);
-  const previsto = soma(itens.filter(i => i.status !== 'isento')), recebido = soma(itens.filter(i => i.status === 'pago'));
+  const liq = i => Number(i.liquido != null ? i.liquido : i.valor);
+  const soma = arr => arr.reduce((s, i) => s + liq(i), 0);
+  const prev = i => Number(i.previsto != null ? i.previsto : liq(i));
+  const previsto = itens.filter(i => i.status !== 'isento').reduce((s, i) => s + prev(i), 0), recebido = soma(itens.filter(i => i.status === 'pago'));
+  const taxasMes = itens.filter(i => i.status === 'pago').reduce((s, i) => s + (Number(i.valor) - liq(i)), 0);
   const filtros = { todos: () => true, aberto: i => i.status === 'pendente' && !atras(i), informados: i => i.status === 'informado' && !atras(i), atrasados: atras, pagos: i => i.status === 'pago' };
   const lista = itens.filter(filtros[FILTRO_FIN]);
   const SEL = i => atras(i) ? ['verm', i.situacao_manual === 'atrasado' ? 'Atrasada (marcado)' : 'Atrasada'] : i.situacao_manual === 'aberto' && i.status === 'pendente' ? ['pend','Em aberto (marcado)'] : ({ pendente: ['pend','Em aberto'], informado: ['azul','Informou pagamento'], pago: ['ok','Paga'], isento: ['cinza','Isenta'] })[i.status];
@@ -2311,13 +2314,13 @@ async function abaFinanceiro(){
       <div style="display:flex;gap:6px;align-items:center"><button class="btn sec mini" id="mes-ant">‹</button><b style="min-width:130px;text-align:center">${esc(nomeMes(f.mes).replace(/^./, x => x.toUpperCase()))}</b><button class="btn sec mini" id="mes-prox">›</button><button class="btn sec mini" id="btn-reajuste">Reajuste anual</button></div></div>
     ${!itens.length ? `<div class="aviso amarelo">Nenhuma mensalidade nesse mês. ${inicio && MES_FIN < inicio ? `O financeiro começa em <b>${esc(nomeMes(inicio))}</b> (mude em Ajustes).` : 'Confira se os alunos têm valor de mensalidade cadastrado.'}</div>` : ''}
     <div class="kpis"><div class="kpi"><div class="v" style="font-size:1.9rem">${dinheiro(previsto)}</div><div class="l">Previsto</div></div>
-      <div class="kpi" style="--k:var(--verde)"><div class="v" style="font-size:1.9rem">${dinheiro(recebido)}</div><div class="l">Recebido</div></div>
+      <div class="kpi" style="--k:var(--verde)"><div class="v" style="font-size:1.9rem">${dinheiro(recebido)}</div><div class="l">Recebido (líquido)</div>${taxasMes > 0.004 ? `<div class="liq-taxa">taxas do cartão: ${dinheiro(taxasMes)}</div>` : ''}</div>
       <div class="kpi" style="--k:var(--amarelo)"><div class="v" style="font-size:1.9rem">${dinheiro(previsto - recebido)}</div><div class="l">Falta receber</div></div>
       <div class="kpi" style="--k:var(--vermelho)"><div class="v">${itens.filter(atras).length}</div><div class="l">Atrasadas</div></div></div>
     <div class="turmas-sel">${[['todos','Todos'],['aberto','Em aberto'],['informados','Informaram'],['atrasados','Atrasados'],['pagos','Pagos']].map(([k, t]) =>
       `<button data-f="${k}" class="${FILTRO_FIN === k ? 'on' : ''}">${t} (${itens.filter(filtros[k]).length})</button>`).join('')}</div>
     ${lista.length ? `<div class="lista">${lista.map(i => { const [sc, st] = SEL(i);
-      return `<div class="item"><div class="q"><b>${esc(i.nome)}</b><span>${dinheiro(i.valor)} · venc. ${dataCurta(i.vencimento)}${+i.multa ? ` · <b style="color:var(--vermelho)">+ multa ${dinheiro(i.multa)}</b>` : ''}${i.status === 'pago' ? ` · ${esc(i.forma || '')} · recibo nº ${i.recibo}` : ''}</span></div>
+      return `<div class="item"><div class="q"><b>${esc(i.nome)}</b><span>${dinheiro(i.valor)}${i.status === 'pago' && i.liquido != null && Number(i.liquido) < Number(i.valor) - 0.004 ? ` · <em class="liq-chip">líquido ${dinheiro(i.liquido)}</em>` : ''}${i.plano_escolhido ? ` · <em class="liq-chip" style="color:var(--azul,#60a5fa)">escolheu ${esc(i.plano_escolhido)} (previsto ${dinheiro(i.previsto)}/mês)</em>` : ''} · venc. ${dataCurta(i.vencimento)}${+i.multa ? ` · <b style="color:var(--vermelho)">+ multa ${dinheiro(i.multa)}</b>` : ''}${i.status === 'pago' ? ` · ${esc(i.forma || '')} · recibo nº ${i.recibo}` : ''}</span></div>
         <span class="selo ${sc}">${st}</span><div class="btns">
         ${['pendente','informado'].includes(i.status) ? `<button class="btn mini" data-pagar="${i.id}">Recebi</button>` : ''}
         ${i.status === 'pendente' && i.whatsapp ? `<a class="btn wpp mini" target="_blank" rel="noopener" href="${linkWpp(i.whatsapp, preencher(ADM.config.msg_cobranca, { nome: (i.responsavel || i.nome).split(' ')[0], mes: nomeMes(f.mes), valor: dinheiro(Number(i.valor) + Number(i.multa || 0)), vencimento: dataCurta(i.vencimento), link: SITE }))}">${ICON.wpp} Cobrar</a>` : ''}
@@ -2738,7 +2741,7 @@ abaFinanceiro = async function(){
       <div class="btns"><button class="btn mini" data-plrec="${p.id}">Recebi</button></div></div>`).join('')}</div>` : ''}
     ${terminando.length ? `<div class="aviso amarelo"><b>Para renovar:</b> esses alunos têm o plano terminando este mês.</div>
       <div class="lista">${terminando.map(p => `<div class="item"><div class="q"><b>${esc(p.nome)}</b><span>Plano até ${esc(nomeMes(p.ativo_ate))}</span></div>
-      ${p.whatsapp ? `<a class="btn wpp mini" target="_blank" rel="noopener" href="${linkWpp(p.whatsapp, `Oi, ${p.nome.split(' ')[0]}! Seu plano termina este mês 🎾 Renove pela área do aluno e mantenha o desconto: ${dinheiro(p.precos.pix)} no PIX ou 3x de ${dinheiro(p.precos.parcela3)} sem juros no cartão 👉 ${SITE}`)}">${ICON.wpp} Renovar</a>` : ''}</div>`).join('')}</div>` : ''}
+      ${p.whatsapp ? `<a class="btn wpp mini" target="_blank" rel="noopener" href="${linkWpp(p.whatsapp, `Oi, ${p.nome.split(' ')[0]}! Seu plano termina este mês 🎾 Renove pela área do aluno e mantenha o desconto: ${dinheiro(p.precos.pix)} no PIX ou 3x de ${dinheiro(p.precos.parcela3)} no cartão 👉 ${SITE}`)}">${ICON.wpp} Renovar</a>` : ''}</div>`).join('')}</div>` : ''}
     <div class="carta" style="margin-top:12px"><b>Como os preços são calculados</b>
       <div class="cinza pequeno">PIX à vista: ${esc(ADM.config.plano_desconto ?? 10)}% de desconto no trimestral e ${esc(ADM.config.plano_desconto_sem ?? 12)}% no semestral. Cartão: o valor do PIX com a taxa da maquininha por cima
       (${esc(ADM.config.taxa_credito_1x ?? 3.15)}% à vista, ${esc(ADM.config.taxa_credito_3x ?? 6.12)}% em 3x, ${esc(ADM.config.taxa_credito_6x ?? 8.28)}% em 6x), então você recebe líquido o mesmo do PIX. Tudo arredondado para cima. Ajuste em Ajustes.</div></div>`;
@@ -3421,7 +3424,7 @@ async function checkoutPlano(k){
       <div class="v10-li"><span>Reposição</span><b>Mantida</b></div>${travado ? `<div class="v10-obs">Você paga o valor de hoje até ${mesNome(ult)}, mesmo com o reajuste.</div>` : ''}</div>
     ${prod ? `<div class="v10-giftb"><b>Sua camisa Knupp Tênis de presente</b><span>Escolha e eu entrego na aula.</span><div id="v10-cam"></div></div>` : ''}
     <p class="v10-lbl">FORMA DE PAGAMENTO</p>
-    <div class="v10-opts">${[['pix','PIX','Confirmação na hora', dinheiro(p.pix)], [p.forma, `Cartão · ${p.nparc}x sem juros`, 'Crédito, na maquininha', `${p.nparc}x ${dinheiro(p.parc)}`], ['cartao1','Cartão · 1x','Crédito, na maquininha', dinheiro(p.c1)]]
+    <div class="v10-opts">${[['pix','PIX','Confirmação na hora', dinheiro(p.pix)], [p.forma, `${p.nparc}x no cartão`, 'Crédito, na maquininha', `${p.nparc}x ${dinheiro(p.parc)}`], ['cartao1','Cartão · 1x','Crédito, na maquininha', dinheiro(p.c1)]]
       .map(([f2, t, s, v]) => `<button type="button" class="v10-opt ${f2 === forma ? 'on' : ''}" data-forma="${f2}"><span><b>${t}</b><small>${s}</small></span><em>${v.replace(',00','')}</em></button>`).join('')}</div>
     <label class="v10-aceite"><input type="checkbox" id="v10-ac"> <span><b>Li e aceito:</b> o plano não tem cancelamento nem congelamento. A desistência só pode ser pedida em até 7 dias após o pagamento. Mensalidades pagas após o dia 16 têm multa de 2%.</span></label>
     <div class="rodape-m"><button class="btn sec" data-fechar>Voltar</button><button class="btn" id="v10-pagar" disabled>Gerar PIX</button></div></div>`,
@@ -4231,6 +4234,8 @@ abaAjustes = function(){
   desenhar();
   carta.insertAdjacentElement('beforebegin', box);
 };
+
+(function(){ const st = document.createElement('style'); st.textContent = `.liq-chip{font-style:normal;font-weight:600;color:var(--verde);font-size:.82rem;white-space:nowrap}.liq-taxa{font-size:.72rem;color:var(--cinza);margin-top:4px}`; document.head.appendChild(st); })();
 
 /* =========================================================
    v15: TERMO DE ADESÃO 2027 (aceite obrigatório)

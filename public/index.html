@@ -1041,12 +1041,12 @@ function tabInicio(){
   const prox = proximasAulas(ex, a)[0];
   const m = mensalidadeAtual(ex), [mc, mt] = seloMens(m);
   const atrasada = m && m.status === 'pendente' && m.vencimento < hojeISO();
-  const avisos = S.dados.avisos || [];
+  const avisos = (S.dados.avisos || []).filter(v => !v.aluno_ids || !v.aluno_ids.length || v.aluno_ids.includes(a.id));
   $('app-conteudo').innerHTML = `
     <p class="eyebrow">Área do aluno</p>
     <h1 class="ola-t">OLÁ, <span class="verde">${esc(a.nome.split(' ')[0].toUpperCase())}</span></h1>
     <div class="niveis" style="margin:-4px 0 18px">${a.nivel_ids.map(chipNivel).join('')}</div>
-    ${avisos.map(v => `<div class="aviso amarelo com-ico">${ICO('megafone')}<span>${esc(v.texto)}</span></div>`).join('')}
+    ${avisos.map(v => `<div class="aviso amarelo com-ico">${ICO('megafone')}<span>${v.aluno_ids && v.aluno_ids.length ? '<small class="av-pra-voce">Recado para você</small>' : ''}${esc(v.texto)}</span></div>`).join('')}
     ${atrasada ? `<div class="aviso erro"><b>Mensalidade de ${esc(nomeMes(m.competencia))} em atraso.</b> Enquanto não regularizar, a reposição fica bloqueada.
        <button class="btn mini" style="margin-top:10px" data-ir="fin">Pagar agora</button></div>` : ''}
     <div class="prox">
@@ -2487,15 +2487,17 @@ function abaConteudo(){
       <select data-ind="${i.id}" style="width:auto;padding:8px 34px 8px 10px">${Object.entries(ST).map(([k, [, t]]) => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
       ${i.whatsapp ? `<a class="btn wpp mini" target="_blank" rel="noopener" href="${linkWpp(i.whatsapp, `Oi, ${i.nome.split(' ')[0]}! Aqui é o Matheus, professor de tênis. ${i.indicador ? i.indicador.split(' ')[0] + ' me indicou você' : 'Recebi sua indicação'} — bora marcar uma aula? 🎾`)}">${ICON.wpp} Chamar</a>` : ''}</div>`).join('')}</div>`
       : '<div class="vazio">Quando um aluno indicar alguém pelo app, aparece aqui.</div>'}
-    <div class="p-titulo"><h2>MURAL DE <span class="verde">AVISOS</span></h2></div>
-    <div class="carta"><div class="campo"><label>Novo aviso (aparece no início do app)</label><input id="av-txt" placeholder="Ex.: Sem aula na sexta (feriado)."></div>
-      <div class="linha2"><div class="campo"><label>Mostrar até (opcional)</label><input type="date" id="av-ate"></div><div class="campo" style="display:flex;align-items:flex-end"><button class="btn" id="av-add">Publicar aviso</button></div></div>
-      ${ADM.avisos.map(v => `<div class="item" style="padding:10px 0"><div class="q"><b>${esc(v.texto)}</b><span>${v.ate ? 'até ' + dataCurta(v.ate) : 'sem data para sair'}</span></div><button class="btn perigo mini" data-rmaviso="${v.id}">Apagar</button></div>`).join('')}</div>
+    <div class="p-titulo"><h2>MURAL DE <span class="verde">AVISOS</span></h2><button class="btn auto mini" id="av-novo">+ Aviso</button></div>
+    ${ADM.avisos.length ? `<div class="lista">${ADM.avisos.map(v => `<div class="item"><div class="q"><b>${esc(v.texto)}</b>
+      <span>${paraQuemAviso(v)} · ${v.ate ? 'até ' + dataCurta(v.ate) : 'sem data para sair'}</span></div>
+      <button class="btn sec mini" data-edaviso="${v.id}">Editar</button><button class="btn perigo mini" data-rmaviso="${v.id}">Apagar</button></div>`).join('')}</div>`
+      : '<div class="vazio">Nenhum aviso no ar. Crie um e escolha se vai para todos ou só para alguns alunos.</div>'}
     <div class="p-titulo"><h2>CONTEÚDO PARA <span class="verde">ALUNOS</span></h2><button class="btn auto mini" id="ct-novo">+ Conteúdo</button></div>
     ${ADM.conteudos.length ? `<div class="lista">${ADM.conteudos.map(c => `<div class="item clicavel" data-ct="${c.id}"><div class="q"><b>${esc(c.titulo)}</b><span>${esc(c.url || '')}</span></div>
       <div class="niveis">${chipsNiveis(c.nivel_ids)}</div></div>`).join('')}</div>` : '<div class="vazio">Coloque links dos seus Reels, vídeos de exercícios e dicas por nível. Eles aparecem na aba Evolução do aluno.</div>'}`;
   m.querySelectorAll('[data-ind]').forEach(s => s.onchange = async () => { await v3('admin_indicacao_status', { id: +s.dataset.ind, status: s.value }); recarregar('Indicação atualizada.'); });
-  $('av-add').onclick = async () => { const t = $('av-txt').value.trim(); if (!t) return; await v3('admin_salvar_aviso', { texto: t, ate: $('av-ate').value || null }); recarregar('Aviso publicado.'); };
+  $('av-novo').onclick = () => formAviso();
+  m.querySelectorAll('[data-edaviso]').forEach(b => b.onclick = () => formAviso(ADM.avisos.find(v => v.id === +b.dataset.edaviso)));
   m.querySelectorAll('[data-rmaviso]').forEach(b => b.onclick = async () => { await v3('admin_excluir_aviso', { id: +b.dataset.rmaviso }); recarregar('Aviso apagado.'); });
   $('ct-novo').onclick = () => formConteudo();
   m.querySelectorAll('[data-ct]').forEach(el => el.onclick = () => formConteudo(ADM.conteudos.find(c => c.id === +el.dataset.ct)));
@@ -4468,6 +4470,90 @@ async function lancarPlano(id){
         document.querySelectorAll('.fundo-modal').forEach(f => f.remove());
         toast(`Plano ${st.per} lançado: ${perTxt(r.meses || [])}.`);
         if (typeof recarregar === 'function') recarregar(); else if (typeof recarregarSilencioso === 'function') recarregarSilencioso();
+      } catch(err){ ocupado(e.target, false); toast(err.message, true); }
+    };
+  });
+}
+
+/* ---------- v21 · MURAL DE AVISOS POR ALUNO ---------- */
+(function(){
+  const st = document.createElement('style');
+  st.textContent = `.av-pra-voce{display:block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;opacity:.75;margin-bottom:2px}
+  .av-modo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .av-modo button{padding:12px;border-radius:12px;border:1px solid var(--borda);background:var(--fundo2);cursor:pointer;text-align:left;color:inherit}
+  .av-modo button b{display:block;font-size:.92rem}.av-modo button span{font-size:.76rem;opacity:.65}
+  .av-modo button.on{border-color:var(--verde);background:var(--verde-f)}
+  .av-filtros{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .av-filtros button{padding:6px 10px;border-radius:999px;border:1px solid var(--borda);background:var(--fundo2);cursor:pointer;font-size:.78rem;color:inherit}
+  .av-filtros button.on{border-color:var(--verde);background:var(--verde-f)}
+  .av-lista{max-height:290px;overflow:auto;border:1px solid var(--borda);border-radius:12px}
+  .av-al{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--borda);cursor:pointer;font-size:.92rem;text-transform:none;letter-spacing:normal;margin:0;color:inherit;font-weight:500}
+  .av-al:last-child{border-bottom:0}.av-al input{width:18px;height:18px;accent-color:var(--verde);flex:none}
+  .av-al small{margin-left:auto;opacity:.55;font-size:.74rem;text-align:right}
+  .av-cont{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;margin:8px 0 2px;opacity:.85}
+  .av-cont b{color:var(--verde)}.av-cont button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:.8rem;opacity:.7}
+  .p-titulo-sub{display:flex;justify-content:flex-end;margin:-6px 0 10px}`;
+  document.head.appendChild(st);
+})();
+function paraQuemAviso(v){
+  const ids = v.aluno_ids || [];
+  if (!ids.length) return 'Para todos os alunos';
+  const nomes = ids.map(id => (ADM.alunos.find(a => a.id === id) || {}).nome).filter(Boolean).map(n => n.split(' ').slice(0, 2).join(' '));
+  return `Para ${ids.length} aluno${ids.length > 1 ? 's' : ''}: ${esc(nomes.slice(0, 3).join(', '))}${nomes.length > 3 ? ' +' + (nomes.length - 3) : ''}`;
+}
+function formAviso(v){
+  const novo = !v; v = v || { texto: '', ate: null, aluno_ids: [] };
+  const sel = new Set(v.aluno_ids || []);
+  let modo = sel.size ? 'alguns' : 'todos', busca = '', filtroT = null, filtroN = null;
+  const ativos = ADM.alunos.filter(a => a.ativo !== false).sort((x, y) => x.nome.localeCompare(y.nome));
+  const turmasDe = a => ALEX(a.id).turma_ids || [];
+  const turmasUsadas = (ADM.turmas || []).filter(t => ativos.some(a => turmasDe(a).includes(t.id)));
+  const niveisUsados = (ADM.niveis || []).filter(n => ativos.some(a => (a.nivel_ids || []).includes(n.id)));
+  const descAluno = a => {
+    const ts = turmasDe(a).map(id => (ADM.turmas || []).find(t => t.id === id)).filter(Boolean).map(t => `${DIA3[t.dia_semana]} ${fmtHora(t.hora)}`);
+    return ts.join(' · ');
+  };
+  modal(`<h2>${novo ? 'NOVO' : 'EDITAR'} <span class="verde">AVISO</span></h2>
+    <div class="campo"><label>Aviso</label><textarea id="av-t" rows="3" placeholder="Ex.: Sem aula na sexta (feriado).">${esc(v.texto)}</textarea></div>
+    <div class="campo"><label>Mostrar até (opcional)</label><input type="date" id="av-a" value="${v.ate || ''}"></div>
+    <div class="campo"><label>Para quem</label>
+      <div class="av-modo"><button type="button" data-modo="todos"><b>Todos os alunos</b><span>Aparece para todo mundo</span></button>
+      <button type="button" data-modo="alguns"><b>Escolher alunos</b><span>Só quem você marcar</span></button></div>
+      <div id="av-escolha"></div></div>
+    <div class="rodape-m"><button class="btn sec" data-fechar>Voltar</button><button class="btn" id="av-ok">${novo ? 'Publicar aviso' : 'Salvar'}</button></div>`, (m, fechar) => {
+    const desenhar = () => {
+      m.querySelectorAll('[data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === modo));
+      const box = m.querySelector('#av-escolha');
+      if (modo === 'todos'){ box.innerHTML = ''; return; }
+      const q = busca.trim().toLowerCase();
+      const lista = ativos.filter(a => (!q || a.nome.toLowerCase().includes(q))
+        && (filtroT == null || turmasDe(a).includes(filtroT)) && (filtroN == null || (a.nivel_ids || []).includes(filtroN)));
+      const todosMarcados = lista.length && lista.every(a => sel.has(a.id));
+      box.innerHTML = `<input id="av-busca" placeholder="Buscar aluno pelo nome" value="${esc(busca)}">
+        ${turmasUsadas.length ? `<div class="av-filtros"><button type="button" data-ft="" class="${filtroT == null ? 'on' : ''}">Todas as turmas</button>${turmasUsadas.map(t => `<button type="button" data-ft="${t.id}" class="${filtroT === t.id ? 'on' : ''}">${esc(DIA3[t.dia_semana] + ' ' + fmtHora(t.hora))}</button>`).join('')}</div>` : ''}
+        ${niveisUsados.length ? `<div class="av-filtros"><button type="button" data-fn="" class="${filtroN == null ? 'on' : ''}">Todos os níveis</button>${niveisUsados.map(n => `<button type="button" data-fn="${n.id}" class="${filtroN === n.id ? 'on' : ''}">${esc(n.nome)}</button>`).join('')}</div>` : ''}
+        <div class="av-cont"><span><b>${sel.size}</b> aluno${sel.size === 1 ? '' : 's'} marcado${sel.size === 1 ? '' : 's'}</span>
+          <span>${lista.length ? `<button type="button" id="av-todos">${lista.length === 1 ? (todosMarcados ? 'Desmarcar' : 'Marcar') : (todosMarcados ? 'Desmarcar' : 'Marcar') + ' os ' + lista.length}${lista.length === 1 ? '' : ' da lista'}</button>` : ''} ${sel.size ? '<button type="button" id="av-limpar">Limpar</button>' : ''}</span></div>
+        <div class="av-lista">${lista.map(a => `<label class="av-al"><input type="checkbox" data-al="${a.id}" ${sel.has(a.id) ? 'checked' : ''}><span>${esc(a.nome)}</span><small>${esc(descAluno(a))}</small></label>`).join('') || '<div class="vazio" style="margin:12px">Nenhum aluno com esse filtro.</div>'}</div>`;
+      const inp = box.querySelector('#av-busca');
+      inp.oninput = () => { busca = inp.value; const pos = inp.selectionStart; desenhar(); const n = m.querySelector('#av-busca'); n.focus(); n.setSelectionRange(pos, pos); };
+      box.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { filtroT = b.dataset.ft ? +b.dataset.ft : null; desenhar(); });
+      box.querySelectorAll('[data-fn]').forEach(b => b.onclick = () => { filtroN = b.dataset.fn ? +b.dataset.fn : null; desenhar(); });
+      box.querySelectorAll('[data-al]').forEach(c => c.onchange = () => { c.checked ? sel.add(+c.dataset.al) : sel.delete(+c.dataset.al); desenhar(); });
+      const bt = box.querySelector('#av-todos'); if (bt) bt.onclick = () => { lista.forEach(a => todosMarcados ? sel.delete(a.id) : sel.add(a.id)); desenhar(); };
+      const bl = box.querySelector('#av-limpar'); if (bl) bl.onclick = () => { sel.clear(); desenhar(); };
+    };
+    m.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { modo = b.dataset.modo; desenhar(); });
+    desenhar();
+    m.querySelector('#av-ok').onclick = async e => {
+      const texto = m.querySelector('#av-t').value.trim();
+      if (!texto) return toast('Escreva o aviso.', true);
+      if (modo === 'alguns' && !sel.size) return toast('Marque pelo menos um aluno, ou escolha "Todos os alunos".', true);
+      ocupado(e.target, true);
+      try {
+        const r = await v3('admin_salvar_aviso', { texto, ate: m.querySelector('#av-a').value || null, aluno_ids: modo === 'todos' ? [] : [...sel], id: novo ? null : v.id });
+        if (r && r.ok === false) throw new Error(r.erro || 'Não foi possível salvar.');
+        fechar(); recarregar(novo ? 'Aviso publicado.' : 'Aviso atualizado.');
       } catch(err){ ocupado(e.target, false); toast(err.message, true); }
     };
   });

@@ -2398,6 +2398,7 @@ function formAluno(a){
     <div class="campo"><label>Local das aulas</label>${typeof seletorLocal === 'function' ? seletorLocal('fa-local', novo ? '' : localDoAluno(a.id).chave) : ''}</div>
     <div class="campo"><label>Observação</label><input id="fa-obs" value="${esc(a.observacao||'')}"></div>
     <label class="check-linha"><input type="checkbox" id="fa-ativo" ${a.ativo ? 'checked' : ''}> <span>Aluno ativo</span></label>
+    ${novo ? '' : `<button class="btn sec auto mini" type="button" data-lancar-plano="${a.id}" style="margin-top:12px">+ Lançar plano (fechou na hora)</button>`}
     ${novo ? '' : `
     <div class="p-titulo" style="margin-top:18px"><h2 style="font-size:1.5rem">PARA SUBIR DE NÍVEL</h2></div><div id="fa-check"></div>
     <div class="p-titulo"><h2 style="font-size:1.5rem">AVALIAÇÃO TÉCNICA</h2><button class="btn auto mini" id="fa-aval">+ Nova avaliação</button></div><div id="fa-avals" class="cinza pequeno">Carregando…</div>
@@ -3335,8 +3336,8 @@ function faseCamp(){
 function estadoAluno(){
   const ex = extraSel(), ms = ex.mensalidades || [], h = hojeV(), pl = planoSel();
   const atrasadas = ms.filter(atrM).sort((a, b) => a.competencia.localeCompare(b.competencia));
+  if (pl.pendente) return { tipo: 'plano_pendente', atrasadas };
   if (atrasadas.length) return { tipo: 'atraso', atrasadas };
-  if (pl.pendente) return { tipo: 'plano_pendente' };
   const cur = ms.find(m => m.competencia.slice(0,7) === h.slice(0,7));
   if (!cur) return { tipo: 'nada' };
   if (cur.status === 'pendente') return { tipo: (pl.precos ? 'planos' : 'nada'), cur };
@@ -3477,7 +3478,8 @@ function cardAtraso(atr){
     <div class="v10-tit">${um ? `SUA MENSALIDADE VENCEU HÁ ${dias} ${dias === 1 ? 'DIA' : 'DIAS'}` : atr.map(m => mesNome(m.competencia).toUpperCase()).join(' E ') + ' VENCIDOS'}</div>
     <div class="v10-cob">${linhas}${(atr.length > 1 || m0._multa) ? `<div class="v10-ln tot"><b>Total</b><b class="v10-total">${dinheiro(tot)}</b></div>` : ''}</div>
     <p class="v10-txt">Enquanto a mensalidade estiver em atraso, a reposição e a agenda de aulas ficam bloqueadas. Assim que o pagamento for confirmado, tudo volta ao normal.</p>
-    <button class="btn v10-verm" data-v10pagar>Regularizar agora · PIX</button></div>`;
+    <button class="btn v10-verm" data-v10pagar>Regularizar agora · PIX</button>
+    ${planoSel().precos ? `<div class="v10-at-plano"><span>Prefere fechar um plano? Ele já começa ${atr.length === 1 ? 'pelo mês em atraso' : 'pelos meses em atraso'} e você paga menos por mês, no PIX ou no cartão.</span><button class="btn sec" data-v10ver>Ver planos</button></div>` : ''}</div>`;
 }
 function pagarAtrasadas(atr){
   const a = alunoSel(), tot = atr.reduce((s, m) => s + valorCobrar(m), 0), pix = pixCopiaCola(tot, 'KNUPP' + atr.map(m => m.id).join('x').slice(0, 20));
@@ -3630,7 +3632,7 @@ const desenharAppV9 = desenharApp;
 desenharApp = function(){
   desenharAppV9();
   const b = document.querySelector('#app-nav [data-tab="repo"]'); if (!b || !S.dados) return;
-  const tr = !!S.dados.cobranca && estadoAluno().tipo === 'atraso';
+  const st0 = S.dados.cobranca ? estadoAluno() : {}, tr = !!S.dados.cobranca && (st0.tipo === 'atraso' || !!(st0.atrasadas && st0.atrasadas.length));
   b.classList.toggle('v10-tranc', tr);
   let l = b.querySelector('.v10-cad'); if (tr && !l){ b.insertAdjacentHTML('afterbegin', `<span class="v10-cad">${SVG_LOCK}</span>`); } else if (!tr && l) l.remove();
 };
@@ -4409,6 +4411,66 @@ function cartaoTermoAdm(){
   return `<div class="termo-adm"><div class="num">${ac}<small> / ${tot}</small></div>
     <div class="info"><p><b style="color:var(--branco)">Termo de Adesão ${esc(String(TERMOS.versao || '').slice(0, 4))}</b> · ${ac} de ${tot} alunos ativos já aceitaram (${p}%)</p><div class="barra"><i style="width:${p}%"></i></div></div>
     ${tot - ac > 0 ? `<button class="btn sec auto mini" id="termo-ver-pend" type="button">Ver ${tot - ac} pendente${tot - ac > 1 ? 's' : ''}</button>` : ''}</div>`;
+}
+
+/* =========================================================
+   v19: LANÇAR PLANO PELO PAINEL (aluno fechou na hora)
+   ========================================================= */
+(function(){ const st = document.createElement('style'); st.textContent = `
+.v10-at-plano{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed rgba(239,68,68,.35);font-size:.88rem;color:var(--texto)}
+.v10-at-plano span{flex:1;min-width:200px;line-height:1.5}.v10-at-plano .btn{width:auto;padding:10px 18px}
+.lp-chips{display:flex;gap:8px;flex-wrap:wrap}.lp-chip{border:1px solid var(--borda2);background:transparent;color:var(--texto);border-radius:11px;padding:10px 14px;cursor:pointer;font:600 .9rem 'DM Sans',sans-serif;text-align:left}
+.lp-chip small{display:block;font-weight:500;color:var(--cinza);font-size:.78rem;margin-top:2px}.lp-chip.on{border-color:var(--verde);background:var(--verde-f);color:var(--branco)}
+.lp-res{margin:14px 0;padding:14px;border:1px solid var(--borda);border-radius:12px;background:var(--carta2);font-size:.9rem;line-height:1.7;color:var(--texto)}.lp-res b{color:var(--branco)}`;
+  document.head.appendChild(st); })();
+document.addEventListener('click', e => { const b = e.target.closest('[data-lancar-plano]'); if (b){ e.preventDefault(); lancarPlano(+b.dataset.lancarPlano); } });
+async function lancarPlano(id){
+  let P; try { P = await v3('admin_plano_previa', { aluno: id }); } catch(e){ return toast(e.message, true); }
+  if (!P || !P.ok || !P.precos) return toast('Esse aluno está sem valor de mensalidade. Coloque o valor na ficha primeiro.', true);
+  const pr = P.precos, sem = pr.sem || {};
+  const st = { per: 'trimestral', forma: 'pix' };
+  const tabela = () => st.per === 'semestral'
+    ? { pix: [sem.pix, 'PIX à vista'], cartao1: [sem.cartao1, 'Cartão à vista'], cartao6: [sem.parcela6 * 6, `6x de ${dinheiro(sem.parcela6)}`] }
+    : { pix: [pr.pix, 'PIX à vista'], cartao1: [pr.cartao1, 'Cartão à vista'], cartao3: [pr.parcela3 * 3, `3x de ${dinheiro(pr.parcela3)}`] };
+  const meses = () => (st.per === 'semestral' ? P.meses6 : P.meses3) || [];
+  const perTxt = ms => ms.length ? cap1(mesNome(ms[0])) + (ms.length > 1 ? ' a ' + mesNome(ms[ms.length - 1]) : '') + ' de ' + ms[ms.length - 1].slice(0, 4) : '';
+  modal(`<h2>LANÇAR <span class="verde">PLANO</span></h2><p class="sub">${esc(P.nome)} · mensalidade ${dinheiro(P.valor_mensal)}</p>
+    ${P.pendente ? '<div class="aviso amarelo">Esse aluno tinha um plano aguardando pagamento no site. Ao lançar aqui, aquele pedido é cancelado.</div>' : ''}
+    <div class="campo"><label>Plano</label><div class="lp-chips" id="lp-per"></div></div>
+    <div class="campo"><label>Como ele pagou</label><div class="lp-chips" id="lp-forma"></div></div>
+    <div class="campo"><label>Valor total recebido (R$)</label><input id="lp-total" inputmode="decimal"></div>
+    <div class="lp-res" id="lp-res"></div>
+    <div class="campo"><label>Observação (opcional)</label><input id="lp-obs" placeholder="Ex.: pagou na maquininha na aula de 14/12"></div>
+    <div class="rodape-m"><button class="btn sec" data-fechar>Cancelar</button><button class="btn" id="lp-ok">Lançar como pago</button></div>`, m => {
+    const desenhar = (mudouValor) => {
+      const T = tabela(); if (!T[st.forma]) st.forma = 'pix';
+      m.querySelector('#lp-per').innerHTML = [['trimestral','Trimestral','3 meses · 10% no PIX'],['semestral','Semestral','6 meses · 12% no PIX']]
+        .map(([k, t, d]) => `<button type="button" class="lp-chip ${st.per === k ? 'on' : ''}" data-per="${k}">${t}<small>${d}</small></button>`).join('');
+      m.querySelector('#lp-forma').innerHTML = Object.entries(T)
+        .map(([k, [v, t]]) => `<button type="button" class="lp-chip ${st.forma === k ? 'on' : ''}" data-fo="${k}">${k === 'pix' ? 'PIX' : 'Cartão'}<small>${esc(t)} · ${dinheiro(v)}</small></button>`).join('');
+      if (mudouValor) m.querySelector('#lp-total').value = String(T[st.forma][0]).replace('.', ',');
+      const ms = meses(), tot = Number(String(m.querySelector('#lp-total').value).replace(/\./g, '').replace(',', '.')) || 0;
+      m.querySelector('#lp-res').innerHTML = `Cobre <b>${ms.length} meses: ${esc(perTxt(ms))}</b>${ms.length ? ` (${ms.map(x => mesNome(x).slice(0, 3)).join(', ')})` : ''}.<br>
+        Total <b>${dinheiro(tot)}</b> · equivale a <b>${dinheiro(ms.length ? tot / ms.length : 0)}/mês</b>.<br>
+        <span class="pequeno">Os meses entram como pagos e o aluno vê "Plano ${st.per} ativo" na Área do Aluno.${st.forma !== 'pix' ? ' No Financeiro entra o valor líquido, já sem a taxa do cartão.' : ''}</span>`;
+      m.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { st.per = b.dataset.per; st.forma = st.forma === 'cartao3' || st.forma === 'cartao6' ? (st.per === 'semestral' ? 'cartao6' : 'cartao3') : st.forma; desenhar(true); });
+      m.querySelectorAll('[data-fo]').forEach(b => b.onclick = () => { st.forma = b.dataset.fo; desenhar(true); });
+    };
+    m.querySelector('#lp-total').oninput = () => desenhar(false);
+    desenhar(true);
+    m.querySelector('#lp-ok').onclick = async e => {
+      const tot = Number(String(m.querySelector('#lp-total').value).replace(/\./g, '').replace(',', '.'));
+      if (!(tot > 0)) return toast('Coloque o valor total recebido.', true);
+      ocupado(e.target, true);
+      try {
+        const r = await v3('admin_lancar_plano', { aluno: id, periodo: st.per, forma: st.forma, total: tot, obs: m.querySelector('#lp-obs').value });
+        if (!r || !r.ok) throw new Error((r && r.erro) || 'Não foi possível lançar o plano.');
+        document.querySelectorAll('.fundo-modal').forEach(f => f.remove());
+        toast(`Plano ${st.per} lançado: ${perTxt(r.meses || [])}.`);
+        if (typeof recarregar === 'function') recarregar(); else if (typeof recarregarSilencioso === 'function') recarregarSilencioso();
+      } catch(err){ ocupado(e.target, false); toast(err.message, true); }
+    };
+  });
 }
 </script>
 </body>

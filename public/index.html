@@ -4627,6 +4627,103 @@ abaAjustes = function(){
   desenhar(); carregar();
   primeira.insertAdjacentElement('beforebegin', box);
 };
+
+/* =========================================================
+   v23: HISTÓRICO DAS REPOSIÇÕES (aba Créditos)
+   ========================================================= */
+(function(){ const st = document.createElement('style'); st.textContent = `
+  #v23-hist .h-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  #v23-hist .h-barra input{flex:1 1 220px;max-width:340px}
+  #v23-hist .h-chips{display:flex;flex-wrap:wrap;gap:6px}
+  #v23-hist .h-chips button{padding:7px 12px;border-radius:999px;border:1px solid var(--borda);background:var(--fundo2);color:inherit;cursor:pointer;font-size:.82rem}
+  #v23-hist .h-chips button.on{border-color:var(--verde);background:var(--verde-f);color:var(--verde);font-weight:600}
+  #v23-hist .h-aluno{border:1px solid var(--borda);border-radius:16px;background:var(--carta);margin-bottom:12px;overflow:hidden}
+  #v23-hist .h-cab{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--borda);flex-wrap:wrap}
+  #v23-hist .h-cab b{font-size:1rem}
+  #v23-hist .h-pill{font-size:.72rem;padding:3px 9px;border-radius:999px;background:var(--fundo2);border:1px solid var(--borda);white-space:nowrap}
+  #v23-hist .h-pill.v{color:var(--verde);border-color:var(--verde-b)}
+  #v23-hist .h-cr{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--borda)}
+  #v23-hist .h-cr:last-child{border-bottom:0}
+  #v23-hist .h-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;flex:none}
+  #v23-hist .h-dot.usado{background:var(--verde-f);color:var(--verde)} #v23-hist .h-dot.marcado{background:rgba(250,204,21,.12);color:#facc15}
+  #v23-hist .h-dot.disponivel{background:rgba(96,165,250,.12);color:#60a5fa} #v23-hist .h-dot.perdido{background:rgba(240,82,82,.12);color:#f05252}
+  #v23-hist .h-corpo{flex:1;min-width:0}
+  #v23-hist .h-linha{display:flex;justify-content:space-between;gap:6px 16px;align-items:flex-start}
+  #v23-hist .h-ori{font-weight:600;font-size:.92rem}
+  #v23-hist .h-sub{font-size:.78rem;color:var(--cinza);margin-top:2px}
+  #v23-hist .h-res{text-align:right;font-size:.88rem;font-weight:600}
+  #v23-hist .h-res small{display:block;font-weight:400;color:var(--cinza);font-size:.74rem;margin-top:2px}
+  #v23-hist .h-res.usado{color:var(--verde)} #v23-hist .h-res.marcado{color:#facc15} #v23-hist .h-res.perdido{color:#f05252} #v23-hist .h-res.disponivel{color:#60a5fa}
+  #v23-hist .h-tl{margin-top:8px;padding-left:12px;border-left:2px solid var(--borda);font-size:.78rem;color:var(--cinza);line-height:1.6}
+  @media(max-width:620px){#v23-hist .h-linha{flex-direction:column} #v23-hist .h-res{text-align:left} #v23-hist .h-barra input{max-width:none}}`;
+  document.head.appendChild(st); })();
+function h23Info(c){
+  const rs = c.reservas || [];
+  const fim = [...rs].reverse().find(r => r.status === 'confirmada' || r.status === 'pendente');
+  const quando = r => `${diaCompleto(r.data)} às ${fmtHora(r.hora)}${r.local ? ' · ' + esc(r.local) : ''}`;
+  if (c.status === 'usado' && fim) return { k: 'usado', ico: '✓', txt: `Usou em ${quando(fim)}`, det: new Date(fim.data + 'T23:59') > new Date() ? 'confirmada, aula ainda vai acontecer' : 'aula feita' };
+  if (c.status === 'usado') return { k: 'usado', ico: '✓', txt: 'Usado', det: '' };
+  if (c.status === 'reservado' && fim) return { k: 'marcado', ico: '•', txt: `Marcou p/ ${quando(fim)}`, det: fim.status === 'pendente' ? 'esperando você confirmar' : '' };
+  if (c.status === 'perdido') { const r = [...rs].reverse().find(x => x.perdeu) || rs[rs.length - 1];
+    return { k: 'perdido', ico: '✕', txt: 'Perdeu o crédito', det: r ? `cancelou em cima (${diaCompleto(r.data)} às ${fmtHora(r.hora)})` : '' }; }
+  if (c.status === 'vencido') return { k: 'perdido', ico: '✕', txt: `Venceu em ${dataDe(c.expira_em)}`, det: 'sem usar' };
+  return { k: 'disponivel', ico: '○', txt: 'Ainda não usou', det: `vence ${dataDe(c.expira_em)}` };
+}
+function h23Origem(c){
+  if (c.tipo && c.tipo !== 'reposicao' || c.origem === 'compra') return 'Aula avulsa comprada';
+  const base = c.origem === 'chuva' ? 'Chuva' : c.origem === 'devolucao' ? 'Devolução' : 'Crédito avulso';
+  const mot = (c.motivo || '').trim();
+  return mot && mot.toLowerCase() !== base.toLowerCase() ? (mot.toLowerCase().startsWith(base.toLowerCase()) ? mot : `${base} · ${mot}`) : base;
+}
+const H23_ST = { 'cancelada_chuva': 'cancelada por chuva', 'cancelada_aluno': 'aluno cancelou', 'recusada': 'você recusou', 'confirmada': 'confirmada', 'pendente': 'aguardando' };
+async function h23Montar(box){
+  box.innerHTML = '<div class="vazio">Carregando histórico…</div>';
+  let dados;
+  try { dados = await v3('admin_creditos_historico', {}); } catch(e){ box.innerHTML = `<div class="vazio">Não consegui carregar o histórico (${esc(e.message)}).</div>`; return; }
+  const itens = (dados || []).map(c => ({ ...c, info: h23Info(c) }));
+  let filtro = 'todos', busca = '';
+  const conta = k => { const q = busca.trim().toLowerCase(); return itens.filter(c => (k === 'todos' || c.info.k === k) && (!q || c.nome.toLowerCase().includes(q))).length; };
+  const FIL = [['todos', 'Todos'], ['usado', 'Usados'], ['marcado', 'Marcados'], ['disponivel', 'Disponíveis'], ['perdido', 'Perdidos / vencidos']];
+  const desenhar = () => {
+    const q = busca.trim().toLowerCase();
+    const vis = itens.filter(c => (filtro === 'todos' || c.info.k === filtro) && (!q || c.nome.toLowerCase().includes(q)));
+    const grupos = new Map(); vis.forEach(c => { if (!grupos.has(c.aluno_id)) grupos.set(c.aluno_id, []); grupos.get(c.aluno_id).push(c); });
+    box.querySelector('.h-chips').innerHTML = FIL.map(([k, t]) => `<button type="button" data-hf="${k}" class="${filtro === k ? 'on' : ''}">${t} (${conta(k)})</button>`).join('');
+    box.querySelector('.h-lista').innerHTML = grupos.size ? [...grupos.values()].map(cs => {
+      const todosDoAluno = itens.filter(c => c.aluno_id === cs[0].aluno_id);
+      const n = k => todosDoAluno.filter(c => c.info.k === k).length;
+      return `<div class="h-aluno"><div class="h-cab"><b>${esc(cs[0].nome)}</b>${cs[0].ativo === false ? '<span class="h-pill">inativo</span>' : ''}
+        <span class="h-pill v">${n('usado')} usado${n('usado') === 1 ? '' : 's'}</span>
+        ${n('marcado') ? `<span class="h-pill">${n('marcado')} marcado${n('marcado') === 1 ? '' : 's'}</span>` : ''}
+        ${n('disponivel') ? `<span class="h-pill">${n('disponivel')} disponíve${n('disponivel') === 1 ? 'l' : 'is'}</span>` : ''}
+        ${n('perdido') ? `<span class="h-pill">${n('perdido')} perdido${n('perdido') === 1 ? '' : 's'}</span>` : ''}</div>
+        ${cs.map(c => { const i = c.info; const outras = (c.reservas || []).filter(r => r.status !== 'confirmada' && !(i.k === 'marcado' && r.status === 'pendente'));
+          return `<div class="h-cr"><div class="h-dot ${i.k}">${i.ico}</div><div class="h-corpo">
+            <div class="h-linha"><div><div class="h-ori">${esc(h23Origem(c))}</div>
+              <div class="h-sub">Ganhou em ${dataDe(c.criado_em)} · validade até ${dataDe(c.expira_em)}</div></div>
+            <div class="h-res ${i.k}">${i.txt}${i.det ? `<small>${i.det}</small>` : ''}</div></div>
+            ${outras.length ? `<div class="h-tl">${outras.map(r => `Marcou ${diaCompleto(r.data)} às ${fmtHora(r.hora)} → ${H23_ST[r.status] || r.status}${r.status === 'cancelada_chuva' || (r.status === 'cancelada_aluno' && !r.perdeu) || r.status === 'recusada' ? ' (crédito voltou)' : ''}`).join('<br>')}</div>` : ''}
+          </div></div>`; }).join('')}</div>`; }).join('')
+      : '<div class="vazio">Nada com esse filtro.</div>';
+    box.querySelectorAll('[data-hf]').forEach(b => b.onclick = () => { filtro = b.dataset.hf; desenhar(); });
+  };
+  box.innerHTML = `<div class="h-barra"><input id="h23-q" placeholder="Buscar aluno (ex.: Hiago)"><div class="h-chips"></div></div><div class="h-lista"></div>`;
+  box.querySelector('#h23-q').oninput = e => { busca = e.target.value; desenhar(); };
+  desenhar();
+}
+const abaCreditosV23 = abaCreditos;
+abaCreditos = function(){
+  abaCreditosV23();
+  const m = $('p-miolo'); if (!m) return;
+  const tit = [...m.querySelectorAll('.p-titulo h2')].find(h => h.textContent.includes('ÚLTIMOS'));
+  if (!tit) return;
+  const bloco = tit.closest('.p-titulo');
+  const prox = bloco.nextElementSibling; if (prox) prox.remove();
+  tit.innerHTML = 'HISTÓRICO DAS <span class="verde">REPOSIÇÕES</span>';
+  const box = document.createElement('div'); box.id = 'v23-hist';
+  bloco.insertAdjacentElement('afterend', box);
+  h23Montar(box);
+};
 </script>
 </body>
 </html>

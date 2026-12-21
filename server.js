@@ -306,7 +306,7 @@ const FUNCOES_ADMIN = ['admin_dados_v3', 'admin_salvar_aluno_extra', 'admin_salv
   'admin_dados_v8', 'admin_salvar_desde', 'admin_dar_conquista', 'admin_excluir_conquista', 'admin_estoque_produto',
   'admin_mensalidade_situacao', 'admin_aplicar_reajuste',
   'admin_numeros', 'admin_aluno_ficha', 'admin_aluno_saida', 'admin_aluno_voltou', 'admin_ex_aluno',
-  'admin_locais_mapa', 'admin_definir_local', 'admin_plano_previa', 'admin_lancar_plano'];
+  'admin_locais_mapa', 'admin_definir_local', 'admin_plano_previa', 'admin_lancar_plano', 'admin_creditos_historico'];
 
 // importa os produtos da vitrine antiga (lê o JSON que fica dentro do index.html dela)
 admin.post('/importar-loja', rota(async (req, res) => {

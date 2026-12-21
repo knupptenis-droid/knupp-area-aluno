@@ -4558,6 +4558,75 @@ function formAviso(v){
     };
   });
 }
+
+/* =========================================================
+   v22: AVISOS NO TELEGRAM (Ajustes)
+   ========================================================= */
+(function(){ const st = document.createElement('style'); st.textContent = `
+  #v22-tg .tg-topo{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  #v22-tg .tg-ico{width:42px;height:42px;border-radius:12px;background:#229ED9;display:grid;place-items:center;flex:none}
+  #v22-tg .tg-ico svg{width:22px;height:22px;fill:#fff}
+  #v22-tg .tg-st{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px;margin-left:auto;white-space:nowrap}
+  #v22-tg .tg-st.on{background:var(--verde-f);color:var(--verde)} #v22-tg .tg-st.off{background:rgba(255,255,255,.06);color:var(--cinza)}
+  #v22-tg .tg-st i{width:7px;height:7px;border-radius:50%;background:currentColor}
+  #v22-tg ol.tg-passos{margin:12px 0 4px;padding:0;list-style:none;counter-reset:p}
+  #v22-tg ol.tg-passos li{counter-increment:p;display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--borda);font-size:.9rem;line-height:1.45}
+  #v22-tg ol.tg-passos li:last-child{border-bottom:0}
+  #v22-tg ol.tg-passos li:before{content:counter(p);flex:none;width:22px;height:22px;border-radius:50%;background:var(--fundo2);border:1px solid var(--borda);display:grid;place-items:center;font-size:.75rem;font-weight:700}
+  #v22-tg ol.tg-passos li.ok:before{content:'✓';background:var(--verde);border-color:var(--verde);color:#000}
+  #v22-tg code{background:var(--fundo2);padding:1px 6px;border-radius:6px;font-size:.85em}
+  #v22-tg .tg-tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:12px 0}
+  #v22-tg .tg-tipo{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--borda);border-radius:12px;background:var(--fundo2);cursor:pointer;text-transform:none;letter-spacing:normal;font-size:.88rem;margin:0;color:inherit;font-weight:500}
+  #v22-tg .tg-tipo input{width:18px;height:18px;accent-color:var(--verde);flex:none}
+  #v22-tg .tg-ex{background:var(--fundo2);border:1px solid var(--borda);border-left:3px solid #229ED9;border-radius:12px;padding:10px 14px;font-size:.86rem;line-height:1.5;margin-top:6px}`;
+  document.head.appendChild(st); })();
+const TG_TIPOS = [
+  ['reposicao', '🎾 Pedido de reposição'], ['cancelou', '↩️ Aluno cancelou reposição'],
+  ['pagamento', '💸 Pagamento informado'], ['compra', '🛍️ Compra de aula, plano ou loja'], ['indicacao', '🤝 Nova indicação']];
+const TG_SVG = '<svg viewBox="0 0 24 24"><path d="M21.9 4.6 18.7 19.7c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.4l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.5 3.3c.9-.3 1.7.2 1.4 1.3z"/></svg>';
+const abaAjustesV22 = abaAjustes;
+abaAjustes = function(){
+  abaAjustesV22();
+  const m = $('p-miolo'); const primeira = m && m.querySelector('.carta'); if (!primeira) return;
+  const box = document.createElement('div'); box.className = 'carta'; box.id = 'v22-tg';
+  let st = null;
+  const tiposOn = () => { const t = (ADM.config || {}).telegram_tipos; return Array.isArray(t) ? t : TG_TIPOS.map(x => x[0]); };
+  const desenhar = () => {
+    const ligado = st && st.token_ok && st.chat;
+    box.innerHTML = `<div class="tg-topo"><div class="tg-ico">${TG_SVG}</div><div><p class="eyebrow" style="margin:0">Avisos no Telegram</p>
+      <div class="cinza pequeno">Receba no celular quando um aluno fizer algo no app.</div></div>
+      <span class="tg-st ${ligado ? 'on' : 'off'}"><i></i>${!st ? 'Verificando…' : ligado ? 'Ligado' : 'Desligado'}</span></div>
+      ${ligado ? `
+        <div class="tg-tipos">${TG_TIPOS.map(([k, t]) => `<label class="tg-tipo"><input type="checkbox" data-tgt="${k}" ${tiposOn().includes(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
+        <div class="tg-ex"><b>🎾 Pedido de reposição</b><br>Hiago · qui 18/12 às 20h<br>Confirme em Reposições.<br><span style="color:#229ED9">Abrir painel</span></div>
+        <div class="acoes" style="margin-top:12px"><button class="btn sec auto mini" id="tg-off" type="button">Desconectar</button>
+          <button class="btn auto mini" id="tg-teste" type="button">Enviar teste</button></div>`
+      : `<ol class="tg-passos">
+          <li class="${st && st.token ? 'ok' : ''}"><span>No Telegram, abra o <b>@BotFather</b>, mande <code>/newbot</code> e escolha um nome (ex.: <i>Knupp Avisos</i>). Ele te dá um <b>código</b>.</span></li>
+          <li class="${st && st.token_ok ? 'ok' : ''}"><span>No <b>Render</b> → Environment, crie <code>TELEGRAM_TOKEN</code> com esse código e salve.${st && st.token && !st.token_ok ? ' <b style="color:var(--vermelho,#f05252)">O código parece errado, confira.</b>' : ''}</span></li>
+          <li><span>Abra o seu robô${st && st.bot ? ` (<b>@${esc(st.bot)}</b>)` : ''} no Telegram e mande <b>oi</b>.</span></li>
+          <li><span>Volte aqui e clique em <b>Conectar</b>.</span></li></ol>
+        <div class="acoes" style="margin-top:8px"><button class="btn auto mini" id="tg-con" type="button" ${st && st.token_ok ? '' : 'disabled'}>Conectar</button></div>`}`;
+    const bc = box.querySelector('#tg-con');
+    if (bc) bc.onclick = async e => { ocupado(e.target, true);
+      try { const r = await post('/telegram/conectar', {}); toast(`Conectado${r.nome ? ' com ' + r.nome : ''}! Olhe o Telegram.`); await carregar(); }
+      catch(err){ ocupado(e.target, false); toast(err.message, true); } };
+    const bt = box.querySelector('#tg-teste');
+    if (bt) bt.onclick = async e => { ocupado(e.target, true);
+      try { const r = await post('/telegram/teste', {}); if (!r.ok) throw new Error(r.erro); toast('Teste enviado. Olhe o Telegram.'); }
+      catch(err){ toast(err.message, true); } ocupado(e.target, false); };
+    const bo = box.querySelector('#tg-off');
+    if (bo) bo.onclick = async () => { if (!await confirmar({ titulo: 'Desconectar o Telegram?', texto: 'Os avisos param de chegar até você conectar de novo.', ok: 'Desconectar', perigo: true })) return;
+      try { await post('/telegram/desconectar', {}); toast('Telegram desconectado.'); await carregar(); } catch(err){ toast(err.message, true); } };
+    box.querySelectorAll('[data-tgt]').forEach(c => c.onchange = async () => {
+      const lista = [...box.querySelectorAll('[data-tgt]:checked')].map(x => x.dataset.tgt);
+      try { await post('/config', { telegram_tipos: lista }); ADM.config.telegram_tipos = lista; toast('Avisos atualizados.'); }
+      catch(err){ c.checked = !c.checked; toast(err.message, true); } });
+  };
+  const carregar = async () => { try { st = await post('/telegram/status', {}); } catch(e){ st = { token: false }; } if (document.body.contains(box)) desenhar(); };
+  desenhar(); carregar();
+  primeira.insertAdjacentElement('beforebegin', box);
+};
 </script>
 </body>
 </html>

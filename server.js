@@ -21,7 +21,7 @@ if (TEST_PG) {
   const pool = new Pool({ connectionString: TEST_PG });
   rpc = async (fn, args = {}) => {
     const keys = Object.keys(args);
-    const JSONB = ['p_lista', 'p_notas', 'p_checklist', 'p_presencas', 'p_itens', 'p_produto', 'p_store', 'p_variacoes', 'p_estoque', 'p_indisponiveis'];
+    const JSONB = ['p_args', 'p_res', 'p_lista', 'p_notas', 'p_checklist', 'p_presencas', 'p_itens', 'p_produto', 'p_store', 'p_variacoes', 'p_estoque', 'p_indisponiveis'];
     const vals = keys.map(k => ((JSONB.includes(k) || (fn === 'admin_salvar_config' && k === 'p_valor')) && args[k] !== null
       ? JSON.stringify(args[k]) : args[k]));
     const sql = `select public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')}) as r`;
@@ -194,7 +194,7 @@ const CONFIG_PERMITIDA = ['validade_dias', 'hora_abertura', 'local_nome', 'local
   'pix_tipo', 'pix_chave', 'pix_nome', 'pix_cidade', 'msg_cobranca', 'msg_lembrete_aula', 'indicacao_beneficio', 'habilidades', 'financeiro_inicio',
   'preco_aula', 'loja_taxas', 'loja_entrega', 'loja_categorias', 'loja_url',
   'plano_desconto', 'taxa_credito_1x', 'taxa_credito_3x', 'loja_destaque',
-  'plano_desconto_sem', 'taxa_credito_6x', 'multa_pct', 'multa_dias', 'reajuste', 'locais'];
+  'plano_desconto_sem', 'taxa_credito_6x', 'multa_pct', 'multa_dias', 'reajuste', 'locais', 'telegram_tipos'];
 admin.post('/config', rota(async (req, res) => {
   const itens = Object.entries(req.body || {}).filter(([k]) => CONFIG_PERMITIDA.includes(k));
   for (const [k, v] of itens) await rpc('admin_salvar_config', { p_chave: k, p_valor: v });
@@ -290,7 +290,10 @@ app.post('/api/v3/aluno/:fn', limitar(LIMITE), rota(async (req, res) => {
     const t = await rpc('aluno_termo_status', { p_whatsapp: wpp, p_versao: TERMO_VERSAO });
     if (t && t.pendente) return res.status(403).json({ erro: 'Aceite o Termo de Adesão para continuar.', termo: true });
   }
-  res.json(await rpc(req.params.fn, { p_whatsapp: wpp, ...montar(req.body || {}, req) }));
+  const args = { p_whatsapp: wpp, ...montar(req.body || {}, req) };
+  const r = await rpc(req.params.fn, args);
+  res.json(r);
+  avisarTelegram(req.params.fn, wpp, args, r, req);
 }));
 
 // funções novas do painel (repassa os parâmetros como vieram, com prefixo p_)
@@ -323,6 +326,67 @@ admin.post('/v3/:fn', rota(async (req, res) => {
   const args = {};
   for (const [k, v] of Object.entries(req.body || {})) args['p_' + k] = v === '' ? null : v;
   res.json(await rpc(req.params.fn, args));
+}));
+
+// ======================= AVISOS NO TELEGRAM =======================
+// No Render: variável TELEGRAM_TOKEN = o código que o @BotFather te deu.
+const TG_TOKEN = (process.env.TELEGRAM_TOKEN || '').trim();
+const TG_API = (process.env.TELEGRAM_API || 'https://api.telegram.org') + '/bot' + TG_TOKEN;
+const TG_EVENTOS = new Set(['aluno_reservar', 'aluno_cancelar', 'aluno_informar_pagamento', 'aluno_pagar_cartao',
+  'aluno_criar_pedido', 'aluno_informar_pedido', 'aluno_indicar']);
+let tgCache = { chat: null, em: 0 };
+async function tgChatId(forcar) {
+  if (!forcar && Date.now() - tgCache.em < 60000) return tgCache.chat;
+  tgCache = { chat: await rpc('telegram_chat', {}), em: Date.now() };
+  return tgCache.chat;
+}
+async function tg(metodo, corpo) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(`${TG_API}/${metodo}`, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(corpo || {}), signal: ctl.signal });
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+async function tgEnviar(texto, chat) {
+  if (!TG_TOKEN) return { ok: false, description: 'sem token' };
+  chat = chat || await tgChatId();
+  if (!chat) return { ok: false, description: 'sem chat' };
+  return tg('sendMessage', { chat_id: chat, text: texto, parse_mode: 'HTML', disable_web_page_preview: true });
+}
+function linkPainel(req) { return `https://${req.get('host')}/#admin`; }
+function avisarTelegram(fn, wpp, args, resultado, req) {
+  if (!TG_TOKEN || !TG_EVENTOS.has(fn) || !resultado || resultado.ok !== true) return;
+  (async () => {
+    try {
+      const texto = await rpc('notif_texto', { p_fn: fn, p_whatsapp: wpp, p_args: args, p_res: resultado });
+      if (texto) await tgEnviar(`${texto}\n\n<a href="${linkPainel(req)}">Abrir painel</a>`);
+    } catch (e) { console.error('telegram:', e.message); }   // aviso nunca atrapalha o aluno
+  })();
+}
+admin.post('/telegram/status', rota(async (req, res) => {
+  if (!TG_TOKEN) return res.json({ token: false, chat: null });
+  let bot = null; try { const me = await tg('getMe'); bot = me.ok ? me.result.username : null; } catch (e) {}
+  res.json({ token: true, token_ok: !!bot, bot, chat: await tgChatId(true) });
+}));
+admin.post('/telegram/conectar', rota(async (req, res) => {
+  if (!TG_TOKEN) return res.status(400).json({ erro: 'Falta colocar o TELEGRAM_TOKEN no Render.' });
+  const up = await tg('getUpdates', { limit: 50 });
+  if (!up.ok) return res.status(400).json({ erro: 'O código do robô (TELEGRAM_TOKEN) não está certo.' });
+  const msgs = (up.result || []).map(u => u.message || u.my_chat_member || u.channel_post).filter(m => m && m.chat);
+  const ult = msgs[msgs.length - 1];
+  if (!ult) return res.status(400).json({ erro: 'Não achei sua mensagem. Abra o robô no Telegram, mande "oi" e tente de novo.' });
+  const chat = String(ult.chat.id);
+  await rpc('admin_telegram_chat', { p_chat: chat }); tgCache.em = 0;
+  const r = await tgEnviar('✅ <b>Pronto!</b> Os avisos da Área do Aluno vão chegar aqui.', chat);
+  res.json({ ok: !!r.ok, chat, nome: ult.chat.title || [ult.chat.first_name, ult.chat.last_name].filter(Boolean).join(' ') });
+}));
+admin.post('/telegram/teste', rota(async (req, res) => {
+  const r = await tgEnviar(`🔔 <b>Teste</b>\nSe você está lendo isso, os avisos estão funcionando.\n\n<a href="${linkPainel(req)}">Abrir painel</a>`);
+  res.json(r.ok ? { ok: true } : { ok: false, erro: r.description || 'Não foi possível enviar.' });
+}));
+admin.post('/telegram/desconectar', rota(async (req, res) => {
+  await rpc('admin_telegram_chat', { p_chat: null }); tgCache.em = 0; res.json({ ok: true });
 }));
 
 app.use('/api/admin', admin);
